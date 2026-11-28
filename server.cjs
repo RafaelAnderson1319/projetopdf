@@ -42,12 +42,18 @@ const assets={
   '/':'index.html','/index.html':'index.html','/account':'account.html','/account.html':'account.html','/politicas':'politicas.html','/politicas.html':'politicas.html',
   '/painel_admin':'painel_admin.html','/painel_admin.html':'painel_admin.html','/style.css':'style.css','/account.css':'account.css',
   '/admin.css':'admin.css','/hero.jpg':'hero.jpg','/brand-logo.png':'brand-logo.png',
+  '/assets/capa-computador.jpg':'assets/capa-computador.jpg',
+  '/assets/pequenos-brincantes-computador.mp4':'assets/pequenos-brincantes-computador.mp4',
+  '/assets/capa-celular.jpg':'assets/capa-celular.jpg',
+  '/assets/pequenos-brincantes-celular.mp4':'assets/pequenos-brincantes-celular.mp4',
+  '/assets/pequenos-brincantes-celular.webm':'assets/pequenos-brincantes-celular.webm',
+  '/assets/pequenos-brincantes-computador.webm':'assets/pequenos-brincantes-computador.webm',
   '/assets/app.js':'assets/app.js','/assets/account.js':'assets/account.js','/assets/dashboard.js':'assets/dashboard.js','/assets/hero-atividade-foto.jpg':'assets/hero-atividade-foto.jpg',
   '/assets/twemoji/1f9e9.svg':'assets/twemoji/1f9e9.svg','/assets/twemoji/270f.svg':'assets/twemoji/270f.svg',
   '/assets/twemoji/1f52c.svg':'assets/twemoji/1f52c.svg','/assets/twemoji/1f393.svg':'assets/twemoji/1f393.svg',
   '/assets/twemoji/1f4d6.svg':'assets/twemoji/1f4d6.svg','/assets/twemoji/1f392.svg':'assets/twemoji/1f392.svg'
 };
-const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml','.pdf':'application/pdf'};
+const types={'.webm':'video/webm','.mp4':'video/mp4','.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml','.pdf':'application/pdf'};
 
 function send(res,status,data,extra={}){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...extra});res.end(JSON.stringify(data))}
 function body(req,limit=1024*1024){return new Promise((resolve,reject)=>{const chunks=[];let size=0;req.on('data',chunk=>{size+=chunk.length;if(size>limit){reject(new Error('Arquivo muito grande'));req.destroy();return}chunks.push(chunk)});req.on('end',()=>resolve(Buffer.concat(chunks)));req.on('error',reject)})}

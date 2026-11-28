@@ -630,31 +630,9 @@ body, .hero-copy p { color: var(--grafite); }
 .level-card:nth-child(2) { border-top-color: var(--mostarda); }
 .level-card:nth-child(3) { border-top-color: var(--rosa); }
 
-/* Jardim de recortes interativo */
-.paper-garden {
-  isolation:isolate; overflow:hidden; border:1px solid var(--pedra); border-radius:4px;
-  background-color:#EEECDC;
-  background-image:radial-gradient(#707c6725 .9px,transparent 1px);
-  background-size:7px 7px;
-}
-.garden-sky {position:absolute;top:9%;right:10%;width:19%;aspect-ratio:1;border-radius:48% 52% 46% 54%;background:var(--mostarda);box-shadow:3px 4px 0 #33442f20}
-.paper-garden::before,.paper-garden::after {content:"";position:absolute;bottom:-21%;left:-25%;width:140%;height:54%;border-radius:50%;background:#7FA35A;transform:rotate(-9deg)}
-.paper-garden::after {bottom:-31%;left:-8%;background:#4F6B3A;transform:rotate(8deg)}
-.garden-bed {position:absolute;inset:18% 9% 22%;display:flex;align-items:end;z-index:1}
-.paper-flower {position:relative;width:33.333%;height:77%;border:0;background:transparent;padding:0;--bloom:#F28B6B}
-.paper-flower:nth-child(2){height:100%;--bloom:#E8579A}
-.paper-flower:nth-child(3){height:67%;--bloom:#F4B223}
-.flower-stem {position:absolute;bottom:0;left:49%;width:5%;height:85%;background:#4F6B3A;transform:rotate(3deg)}
-.flower-stem::before,.flower-stem::after {content:"";position:absolute;width:550%;height:22%;background:#7FA35A;border-radius:0 95% 0 95%;right:100%;bottom:18%}
-.flower-stem::after {left:100%;bottom:33%;transform:scaleX(-1)}
-.flower-head {position:absolute;left:0;top:0;width:100%;aspect-ratio:1;filter:drop-shadow(2px 4px 1px #33442f30);transition:transform .22s}
-.flower-head i {position:absolute;left:34%;top:0;width:32%;height:51%;background:var(--bloom);border-radius:65% 52% 35% 40%;transform-origin:50% 98%;transform:rotate(calc(var(--petal)*60deg))}
-.flower-head::after {content:"";position:absolute;inset:36%;border-radius:50%;background:radial-gradient(#4F6B3A 1px,transparent 1.5px) 0 0/6px 6px,#FBF6E4}
-.paper-flower:is(:hover,:focus-visible) .flower-head {transform:rotate(9deg)}
-#garden-caption {position:absolute;z-index:2;bottom:5%;left:5%;right:5%;text-align:center;color:#FBF6E4;font-size:.84rem;font-weight:700;background:#4F6B3A;border-radius:20px;padding:5px}
-.garden-status {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(prefers-reduced-motion:reduce){.flower-head{transition:none}}
-
+.hero-film {align-self:center;min-height:0;width:100%}
+.hero-film video {display:block;width:100%;aspect-ratio:16/9;border-radius:6px;background:var(--paper)}
+@media(max-width:767px){.hero-film video{aspect-ratio:4/5}}
 #inicio.site-header {
   display:grid;
   grid-template-columns:minmax(0,1fr) auto;

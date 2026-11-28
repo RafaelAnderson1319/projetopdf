@@ -23,7 +23,7 @@
       "use": "@vercel/static"
     },
     {
-      "src": "assets/*.jpg",
+      "src": "assets/*.@(jpg|mp4|webm)",
       "use": "@vercel/static"
     },
     {

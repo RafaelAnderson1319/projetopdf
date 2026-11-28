@@ -103,15 +103,24 @@ setInterval(()=>{if(!document.hidden)refreshCatalogIfChanged()},30000);
 observeFadeTargets(document.querySelectorAll('.section-heading,.about-copy,.creator-photo,.testimonial-list blockquote,.faq-list details'));
 Promise.all([api('/api/products'),api('/api/config')]).then(([catalog,config])=>{products=catalog;stripeReady=config.stripeReady;currentUser=config.user;cart=cart.filter(id=>products.some(p=>p.id===id));saveCart();$('#account-link').textContent=currentUser?'Minha biblioteca':'Entrar';updateSubjects();render();renderSeasonal();const params=new URLSearchParams(location.search);if(params.get('material'))openProductPreview(params.get('material'));if(params.get('abrirCarrinho')==='1')showCart()}).catch(error=>{$('#empty-state-message').textContent='Não foi possível carregar os materiais. Atualize a página para tentar novamente.';console.error(error)});
 
-const flowerColors = [
-  ['coral', '#F28B6B'], ['rosa', '#E8579A'], ['mostarda', '#F4B223'], ['sálvia', '#7FA35A']
-];
-document.querySelectorAll('.paper-flower').forEach((flower, index) => {
-  let colorIndex = index;
-  flower.addEventListener('click', () => {
-    colorIndex = (colorIndex + 1) % flowerColors.length;
-    const [name, color] = flowerColors[colorIndex];
-    flower.style.setProperty('--bloom', color);
-    document.querySelector('.garden-status').textContent = 'Cor da flor: ' + name;
-  });
-});
+
+
+const film = document.querySelector('#classroom-film');
+const compactScreen = matchMedia('(max-width: 767px)');
+function selectClassroomFilm() {
+  const format = compactScreen.matches ? 'celular' : 'computador';
+  film.poster = '/assets/capa-' + format + '.jpg';
+  film.load();
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) film.play().catch(() => {});
+}
+selectClassroomFilm();
+compactScreen.addEventListener('change', selectClassroomFilm);
+
+if (new URLSearchParams(location.search).get('previa') === 'telefone') {
+  const preview = document.createElement('iframe');
+  preview.title = 'Prévia da página no telefone';
+  preview.allow = 'autoplay';
+  preview.src = '/#classroom-film';
+  preview.style.cssText = 'display:block;width:min(390px,100%);height:min(844px,100dvh);margin:auto;border:0';
+  document.body.replaceChildren(preview);
+}
