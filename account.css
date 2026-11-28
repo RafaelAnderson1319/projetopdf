@@ -67,7 +67,7 @@
 .account-shell,.auth-tabs button.active,.google-button,.order-card{box-shadow:none}
 
 /* Paleta verde compartilhada */
-:root{--color-1:#F6FAF8;--color-2:#D7EBE3;--color-3:#A8D0C2;--color-4:#74AE9C;--color-5:#3F6F63;--burgundy:var(--color-5);--white:var(--color-1);--orange:var(--color-5);--ink:var(--color-5);--tint:var(--color-2);--line:var(--color-3);--paper:var(--color-1);--sheet:var(--color-1);--brand:var(--color-5);--brand-dark:var(--color-5);--cta:var(--color-5);--muted:var(--color-5);--hairline:var(--color-3);--accent:var(--color-5);--accent-deep:var(--color-5);--blue:var(--color-5);--deep:var(--color-5);--teal:var(--color-5);--mint:var(--color-2);--yellow:var(--color-5);--cream:var(--color-1)}
+:root{--color-1:#FBF6E4;--color-2:#EEECDC;--color-3:#D9DCCB;--color-4:#7FA35A;--color-5:#4F6B3A;--burgundy:var(--color-5);--white:var(--color-1);--orange:var(--color-5);--ink:var(--color-5);--tint:var(--color-2);--line:var(--color-3);--paper:var(--color-1);--sheet:var(--color-1);--brand:var(--color-5);--brand-dark:var(--color-5);--cta:var(--color-5);--muted:var(--color-5);--hairline:var(--color-3);--accent:var(--color-5);--accent-deep:var(--color-5);--blue:var(--color-5);--deep:var(--color-5);--teal:var(--color-5);--mint:var(--color-2);--yellow:var(--color-5);--cream:var(--color-1)}
 body,.account-page,.admin-main{background:var(--color-1);color:var(--color-5)}
 .account-shell,.auth-panel,.library-shell,.login-panel,.panel,.stats>div{background:var(--color-1);color:var(--color-5);border-color:var(--color-3);box-shadow:none}
 .auth-story,.library-summary,.auth-tabs,.payment-notice,.file-drop,.stripe-state,.status-pill,.admin-actions button{background:var(--color-2);color:var(--color-5);border-color:var(--color-3)}

@@ -62,6 +62,19 @@ function requireAdmin(req,res){if(adminAuthenticated(req))return true;send(res,4
 function requireUser(req,res){const user=currentUser(req);if(user)return user;send(res,401,{error:'Entre na sua conta para continuar'});return null}
 function publicUser(user){return{id:user.id,name:user.name,email:user.email}}
 function publicProduct(p){return{id:p.id,title:p.title,level:p.level,subject:p.subject,grade:p.grade,description:p.description,price:p.price,created:p.created,active:p.active!==false,previewUrls:Array.isArray(p.previewUrls)?p.previewUrls.slice(0,1):[],pageCount:Number(p.pageCount)||0}}
+async function publicCatalog(){
+  const base=process.env.CATALOG_SUPABASE_URL;
+  const key=process.env.CATALOG_SUPABASE_PUBLISHABLE_KEY;
+  if(!base && !key) return products().filter(p=>p.active!==false).map(publicProduct);
+  if(!base || !key) throw Object.assign(new Error('Configuração do catálogo incompleta.'),{status:503});
+  const url=new URL('/rest/v1/products',base);
+  url.searchParams.set('select','id,title:titulo,description:descricao,price:preco_centavos,level:nivel,subject:tema,grade:ano,created_at,previewUrls:preview_urls,pageCount:page_count');
+  url.searchParams.set('ativo','eq.true');
+  url.searchParams.set('order','created_at.desc');
+  const response=await fetch(url,{headers:{apikey:key},signal:AbortSignal.timeout(8000)});
+  if(!response.ok) throw Object.assign(new Error('Catálogo do Supabase indisponível.'),{status:502});
+  return (await response.json()).map(row=>publicProduct({...row,created:Date.parse(row.created_at)}));
+}
 function products(){return readJson(PRODUCTS,[])}
 function orders(){return readJson(ORDERS,[])}
 function users(){return readJson(USERS,[])}
@@ -196,7 +209,7 @@ async function handleRequest(req,res){try{
   }
   if(method==='GET'&&assets[route]){const file=path.join(ROOT,assets[route]);res.writeHead(200,{'Content-Type':types[path.extname(file)],'Cache-Control':route.endsWith('.png')?'public, max-age=86400':'no-cache','X-Content-Type-Options':'nosniff'});return fs.createReadStream(file).pipe(res)}
   if(route==='/api/config'&&method==='GET'){const user=currentUser(req);return send(res,200,{stripeReady:!!stripeKey,user:user?publicUser(user):null})}
-  if(route==='/api/products'&&method==='GET')return send(res,200,products().filter(p=>p.active!==false).map(publicProduct));
+  if(route==='/api/products'&&method==='GET')return send(res,200,await publicCatalog());
   const previewFile=route.match(/^\/api\/previews\/([a-f0-9-]+)\/([1-3])\.webp$/);if(previewFile&&method==='GET'){const product=products().find(item=>item.id===previewFile[1]);if(!product)return send(res,404,{error:'Prévia não encontrada'});const file=path.join(PREVIEW_DIR,previewFile[1],`${previewFile[2]}.webp`);if(!fs.existsSync(file))return send(res,404,{error:'Prévia não encontrada'});res.writeHead(200,{'Content-Type':'image/webp','Cache-Control':'public, max-age=86400','X-Content-Type-Options':'nosniff'});return fs.createReadStream(file).pipe(res)}
   const freeProduct=route.match(/^\/api\/products\/([a-f0-9-]+)\/download$/);if(freeProduct&&method==='GET'){const product=products().find(item=>item.id===freeProduct[1]&&item.active!==false);if(!product)return send(res,404,{error:'Material não encontrado'});if(Number(product.price)!==0)return send(res,403,{error:'Este material precisa ser comprado'});const file=path.join(PDF_DIR,product.id+'.pdf');if(!fs.existsSync(file))return send(res,404,{error:'Arquivo indisponível'});res.writeHead(200,{'Content-Type':'application/pdf','Content-Disposition':`attachment; filename="${product.id}.pdf"`,'X-Content-Type-Options':'nosniff'});return fs.createReadStream(file).pipe(res)}
   const archiveMatch=route.match(/^\/api\/admin\/products\/([a-f0-9-]+)$/);if(archiveMatch&&method==='DELETE'){if(!requireAdmin(req,res))return;const list=products(),product=list.find(item=>item.id===archiveMatch[1]);if(!product)return send(res,404,{error:'Produto não encontrado'});try{await archiveRemoteMaterial(product.id)}catch(error){console.error(error);return send(res,502,{error:'Não foi possível atualizar o catálogo do Supabase.'})}product.active=false;writeJson(PRODUCTS,list);return send(res,200,{ok:true})}

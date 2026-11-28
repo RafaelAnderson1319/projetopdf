@@ -13,7 +13,7 @@
 <body>
   <header class="site-header" id="inicio">
     <a class="brand brand-logo" href="#inicio" aria-label="Pequenos Brincantes, início"><img src="brand-logo.png" alt="Pequenos Brincantes — Atividades Educativas"></a>
-    <nav aria-label="Navegação principal"><a href="#acervo">Loja</a><a href="#perguntas">Ajuda</a></nav>
+    <nav class="home-menu" aria-label="Navegação principal"><a href="#acervo">Atividades</a><a href="/painel_admin">Painel</a><a href="#seasonal-section">Calendários</a><a href="#perguntas">Ajuda</a></nav>
     <div class="header-actions"><a class="account-chip" id="account-link" href="/account">Entrar</a><button class="button button-green header-add" id="cart-button" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 11.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 1.9-1.4L21 9H6"/><circle cx="9.5" cy="20" r="1"/><circle cx="17.5" cy="20" r="1"/></svg><span>Carrinho</span><span id="cart-count">0</span></button></div>
   </header>
 
@@ -27,8 +27,11 @@
           <p class="hero-note">Escolha por etapa ou tema. O pagamento é processado pela Stripe e o arquivo aparece em Minha biblioteca após a confirmação.</p>
           <div class="hero-actions"><a class="hero-text-link" href="#acervo">Ver materiais da loja</a></div>
         </div>
-        <div class="hero-art" id="hero-mockups" aria-label="Fotografia de uma criança fazendo uma atividade impressa">
-          <img class="hero-photo" src="/assets/hero-atividade-foto.jpg" alt="Criança realizando uma atividade impressa com lápis, acompanhada por um adulto" fetchpriority="high">
+        <div class="hero-art paper-garden" role="group" aria-labelledby="garden-caption">
+          <div class="garden-sky" aria-hidden="true"></div>
+          <div class="garden-bed"><button type="button" class="paper-flower" aria-label="Mudar a cor da flor esquerda"><span class="flower-stem" aria-hidden="true"></span><span class="flower-head" aria-hidden="true"><i style="--petal:0"></i><i style="--petal:1"></i><i style="--petal:2"></i><i style="--petal:3"></i><i style="--petal:4"></i><i style="--petal:5"></i></span></button><button type="button" class="paper-flower" aria-label="Mudar a cor da flor central"><span class="flower-stem" aria-hidden="true"></span><span class="flower-head" aria-hidden="true"><i style="--petal:0"></i><i style="--petal:1"></i><i style="--petal:2"></i><i style="--petal:3"></i><i style="--petal:4"></i><i style="--petal:5"></i></span></button><button type="button" class="paper-flower" aria-label="Mudar a cor da flor direita"><span class="flower-stem" aria-hidden="true"></span><span class="flower-head" aria-hidden="true"><i style="--petal:0"></i><i style="--petal:1"></i><i style="--petal:2"></i><i style="--petal:3"></i><i style="--petal:4"></i><i style="--petal:5"></i></span></button>          </div>
+          <p id="garden-caption">Toque nas flores para mudar as cores</p>
+          <span class="garden-status" role="status"></span>
         </div>
       </div>
     </section>
