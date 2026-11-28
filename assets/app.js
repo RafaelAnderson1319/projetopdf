@@ -107,15 +107,35 @@ Promise.all([api('/api/products'),api('/api/config')]).then(([catalog,config])=>
 
 const film = document.querySelector('#classroom-film');
 const compactScreen = matchMedia('(max-width: 767px)');
-function selectClassroomFilm() {
-  const format = compactScreen.matches ? 'celular' : 'computador';
-  film.poster = '/assets/capa-' + format + '.jpg';
-  film.load();
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) film.play().catch(() => {});
-}
-selectClassroomFilm();
-compactScreen.addEventListener('change', selectClassroomFilm);
+const playFilmButton = document.querySelector('#film-play');
+film.muted = true;
+film.defaultMuted = true;
+film.playsInline = true;
 
+function startFilm() {
+  if (document.hidden || !film.isConnected || !film.paused) return;
+  film.play().catch(error => {
+    if (error.name === 'NotAllowedError') playFilmButton.hidden = false;
+  });
+}
+function setFilmPoster() {
+  film.poster = '/assets/capa-' + (compactScreen.matches ? 'celular' : 'computador') + '.jpg';
+}
+setFilmPoster();
+playFilmButton.addEventListener('click', startFilm);
+film.addEventListener('playing', () => { playFilmButton.hidden = true; });
+film.addEventListener('canplay', startFilm);
+new IntersectionObserver(entries => {
+  if (entries[0].isIntersecting) startFilm();
+}).observe(film);
+window.addEventListener('pageshow', startFilm);
+document.addEventListener('visibilitychange', startFilm);
+compactScreen.addEventListener('change', () => {
+  setFilmPoster();
+  film.load();
+  startFilm();
+});
+startFilm();
 if (new URLSearchParams(location.search).get('previa') === 'telefone') {
   const preview = document.createElement('iframe');
   preview.title = 'Prévia da página no telefone';

@@ -666,3 +666,6 @@ body, .hero-copy p { color: var(--grafite); }
   #inicio .header-actions {grid-area:1 / 3; justify-self:end}
   #acervo,#seasonal-section,#perguntas {scroll-margin-top:95px}
 }
+
+#film-play:not([hidden]) {position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+#film-play[hidden] {display:none}
