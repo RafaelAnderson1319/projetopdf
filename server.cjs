@@ -41,7 +41,7 @@ const assets={
   '/textura_papel.png':'textura_papel.png','/textura_rabiscos.png':'textura_rabiscos.png',
   '/':'index.html','/index.html':'index.html','/account':'account.html','/account.html':'account.html','/politicas':'politicas.html','/politicas.html':'politicas.html',
   '/painel_admin':'painel_admin.html','/painel_admin.html':'painel_admin.html','/style.css':'style.css','/account.css':'account.css',
-  '/admin.css':'admin.css','/hero.jpg':'hero.jpg','/brand-logo.png':'brand-logo.png',
+  '/assets/admin-chart.js':'assets/admin-chart.js','/assets/admin-views.js':'assets/admin-views.js','/admin.css':'admin.css','/hero.jpg':'hero.jpg','/brand-logo.png':'brand-logo.png',
   '/assets/capa-computador.jpg':'assets/capa-computador.jpg',
   '/assets/pequenos-brincantes-computador.mp4':'assets/pequenos-brincantes-computador.mp4',
   '/assets/capa-celular.jpg':'assets/capa-celular.jpg',
@@ -197,6 +197,19 @@ async function handleRequest(req,res){try{
     if(!user){const salt=crypto.randomBytes(16).toString('hex'),randomPassword=crypto.randomBytes(32).toString('base64url');user={id:crypto.randomUUID(),name:String(profile.user_metadata?.full_name||profile.user_metadata?.name||email.split('@')[0]).trim().slice(0,80),email,salt,passwordHash:passwordHash(randomPassword,salt),authProvider:'google',created:Date.now()};list.push(user);writeJson(USERS,list)}
     return send(res,200,{user:publicUser(user)},{'Set-Cookie':startUserSession(req,user)});
   }
+  if(route==='/api/admin/report'&&method==='GET'){
+    if(!requireAdmin(req,res))return;
+    try{return send(res,200,require('./admin-report.cjs')(products(),orders(),url.searchParams))}catch(e){return send(res,400,{error:e.message})}
+  }
+  const editProduct=route.match(/^\/api\/admin\/products\/([a-f0-9-]+)$/);
+  if(editProduct&&method==='PATCH'){
+    if(!requireAdmin(req,res))return;
+    const data=json(await body(req)),title=String(data.title||'').trim(),subject=String(data.subject||'').trim();
+    if(!title||title.length>100||subject.length>60||!Number.isSafeInteger(data.price)||data.price<0||data.price>10000000)return send(res,400,{error:'Confira o título, a categoria e o preço.'});
+    const list=products(),p=list.find(p=>p.id===editProduct[1]);if(!p)return send(res,404,{error:'Produto não encontrado.'});
+    if(p.price!==data.price)delete p.stripePriceId;
+    Object.assign(p,{title,subject,price:data.price});writeJson(PRODUCTS,list);return send(res,200,publicProduct(p));
+  }
   if(route==='/api/admin/products'&&method==='POST'){
     if(!requireAdmin(req,res))return;
     const meta=json(Buffer.from(decodeURIComponent(String(req.headers['x-product-meta']||'%7B%7D')))),price=Math.round(Number(meta.price)*100);
@@ -263,7 +276,7 @@ async function handleRequest(req,res){try{
     res.writeHead(200,{'Content-Type':'application/pdf','Content-Disposition':`attachment; filename="material-${accountDownload[2]}.pdf"`,'X-Content-Type-Options':'nosniff'});return fs.createReadStream(file).pipe(res);
   }
 
-  if(route==='/api/admin/session'&&method==='GET')return send(res,200,{authenticated:adminAuthenticated(req),stripeReady:!!stripeKey,webhookReady:!!webhookSecret});
+  if(route==='/api/admin/session'&&method==='GET')return send(res,200,{authenticated:adminAuthenticated(req),localLogin:true,stripeReady:!!stripeKey,webhookReady:!!webhookSecret});
   if(route==='/api/admin/login'&&method==='POST'){const data=json(await body(req));if(!safeEqual(data.password||'',adminPassword))return send(res,401,{error:'Senha incorreta'});const token=crypto.randomBytes(32).toString('hex');adminSessions.add(token);return send(res,200,{ok:true},{'Set-Cookie':sessionCookie(req,'wonder_admin',token)})}
   if(route==='/api/admin/logout'&&method==='POST'){adminSessions.delete(cookies(req).wonder_admin);return send(res,200,{ok:true},{'Set-Cookie':sessionCookie(req,'wonder_admin','',0)})}
   if(route==='/api/admin/products'&&method==='GET'){if(!requireAdmin(req,res))return;return send(res,200,products().map(publicProduct))}

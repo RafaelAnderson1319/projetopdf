@@ -19,7 +19,7 @@
       "use": "@vercel/static"
     },
     {
-      "src": "assets/@(app|account|dashboard).js",
+      "src": "assets/@(app|account|dashboard|admin-chart|admin-views).js",
       "use": "@vercel/static"
     },
     {

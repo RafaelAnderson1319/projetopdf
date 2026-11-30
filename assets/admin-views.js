@@ -1,0 +1,75 @@
+let reportData,tabIndex=0,requestId=0,page=1,ranking='sales',group='daily';
+const viewNames=['Visão geral','Produtos','Pedidos','Clientes'];
+const dateText=t=>new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',dateStyle:'short',timeStyle:'short'}).format(t);
+const empty=msg=>'<p>'+safe(msg)+'</p>';
+const box=(title,body,wide=false)=>'<section class="panel '+(wide?'wide':'')+'"><h2>'+safe(title)+'</h2>'+body+'</section>';
+function table(head,rows,none='Nenhum registro neste período.'){
+ if(!rows.length)return empty(none);
+ return '<div class="scroll"><table><thead><tr>'+head.map(x=>'<th>'+safe(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(cell=>'<td>'+cell+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+}
+function select(id,label,options){return '<label>'+safe(label)+'<select id="'+id+'">'+options.map(([v,t])=>'<option value="'+safe(v)+'">'+safe(t)+'</option>').join('')+'</select></label>'}
+async function loadDashboard(){
+ const id=++requestId,params=new URLSearchParams({period:$('#period').value,start:$('#start').value,end:$('#end').value});
+ window.clearAdminChart();reportData=null;$('#content').replaceChildren();$('#tools').replaceChildren();$('#status').textContent='Carregando dados…';
+ try{const data=await api('/api/admin/report?'+params);if(id!==requestId)return;reportData=data;page=1;$('#start').value=data.start;$('#end').value=data.end;
+ $('#status').textContent=(data.missing?'Há itens sem preço histórico. A receita por PDF e categoria está incompleta. ':'')+data.start.split('-').reverse().join('/')+' a '+data.end.split('-').reverse().join('/')+' · Horário de São Paulo';setupView()}
+ catch(err){if(id===requestId)$('#status').textContent=err.message}
+}
+function setupView(){
+ $('#view-title').textContent=viewNames[tabIndex];
+ document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-current',Number(b.dataset.tab)===tabIndex?'page':'false'));
+ if(!reportData)return;
+ const opts=$('#tools');opts.innerHTML='';
+ if(tabIndex===1){
+  const cats=[...new Set(reportData.products.map(p=>p.subject).filter(Boolean))].sort();
+  opts.innerHTML='<label>Buscar produto<input id="search-product" type="search"></label>'+select('category','Categoria',[['','Todas'],...cats.map(c=>[c,c])])+select('sort','Ordenar por',[['title','Título'],['subject','Categoria'],['price','Preço'],['sales','Vendas'],['revenue','Receita'],['active','Status']])+select('direction','Ordem',[['asc','Crescente'],['desc','Decrescente']]);
+ }
+ if(tabIndex===2)opts.innerHTML='<label>E-mail ou código<input type="search" id="order-search"></label>'+select('order-status','Status',[['','Todos'],['pago','Pago'],['pendente','Pendente'],['cancelado','Cancelado']])+'<button id="csv">Exportar CSV</button>';
+ opts.oninput=()=>{page=1;renderView()};renderView();
+ if(tabIndex===2)$('#csv').onclick=exportCsv;
+}
+function filteredOrders(){const q=$('#order-search').value.trim().toLowerCase(),status=$('#order-status').value;return reportData.orders.filter(o=>(!status||o.status===status)&&[o.id,o.email].some(v=>String(v||'').toLowerCase().includes(q)))}
+function ordersTable(orders){return table(['Código','E-mail','Data','Status','Total'],orders.map(o=>['<button data-order="'+safe(o.id)+'">'+safe(o.id.slice(0,8))+'</button>',safe(o.email),dateText(o.created),safe(o.status),money(o.total)]))}
+function renderView(){
+ window.clearAdminChart();const d=reportData,node=$('#content');if(!d)return;
+ if(tabIndex===0){
+ const names=['Faturamento','Pedidos pagos','Ticket médio','PDFs vendidos','Clientes únicos','Pedidos pagos (%)'];
+ const metrics=d.metrics.map((n,i)=>{
+ const prev=d.previous[i],diff=n-prev,fmt=v=>i===0||i===2?money(v):i===5?v.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%':String(v);
+ const change=prev?((diff/prev)*100).toLocaleString('pt-BR',{maximumFractionDigits:1,signDisplay:'exceptZero'})+'%':(n?'Sem base percentual':'0%');
+ return '<div class="metric">'+names[i]+'<strong>'+fmt(n)+'</strong><span>'+change+' · anterior: '+fmt(prev)+'</span></div>'}).join('');
+ const rank=[...d.rank].sort((a,b)=>b[ranking]-a[ranking]).slice(0,10);
+ node.innerHTML='<div class="metrics">'+metrics+'</div><div class="panels">'+box('Faturamento',select('group','Agrupar',[['daily','Por dia'],['monthly','Por mês']])+(d[group].length?'<div id="chart" class="chart"></div>':empty('Nenhum pagamento confirmado neste período.')),true)+box('Top 10 PDFs',select('ranking','Classificar por',[['sales','Quantidade'],['revenue','Receita']])+table(['PDF','Quantidade','Receita'],rank.map(p=>[safe(p.title),p.sales,money(p.revenue)])))+box('Faturamento por categoria',table(['Categoria ou data comemorativa','Receita'],d.categories.map(([c,v])=>[safe(c),money(v)])))+box('Valor em pedidos pendentes','<strong>'+money(d.pending)+'</strong>')+box('PDFs sem vendas',table(['Título'],d.products.filter(p=>!p.sales).map(p=>[safe(p.title)])))+box('Últimos pedidos',ordersTable(d.orders.slice(0,5)),true)+'</div>';
+ $('#ranking').value=ranking;$('#group').value=group;$('#ranking').onchange=e=>{ranking=e.target.value;renderView()};$('#group').onchange=e=>{group=e.target.value;renderView()};if($('#chart'))window.drawAdminChart($('#chart'),d[group]);
+ }else if(tabIndex===1){
+ const q=$('#search-product').value.toLowerCase(),c=$('#category').value,key=$('#sort').value,dir=$('#direction').value==='asc'?1:-1;
+ const rows=d.products.filter(p=>p.title.toLowerCase().includes(q)&&(!c||p.subject===c)).sort((a,b)=>dir*(typeof a[key]==='string'?a[key].localeCompare(b[key],'pt-BR'):Number(a[key])-Number(b[key])));
+ node.innerHTML=box('Catálogo',table(['Título','Categoria','Preço','Vendas','Receita','Status','Ações'],rows.map(p=>[safe(p.title),safe(p.subject)||'Sem categoria',money(p.price),p.sales,money(p.revenue),p.active?'Publicado':'Oculto','<button data-edit="'+safe(p.id)+'">Editar</button> <a target="_blank" rel="noopener" href="/api/admin/products/'+encodeURIComponent(p.id)+'/file">Abrir PDF</a> '+(p.active?'<button data-hide="'+safe(p.id)+'">Ocultar</button>':'')])));
+ }else if(tabIndex===2){
+ const orders=filteredOrders(),pages=Math.max(1,Math.ceil(orders.length/20));node.innerHTML=box('Pedidos do período',ordersTable(orders.slice((page-1)*20,page*20))+(orders.length?'<div class="controls"><button id="prev">Anterior</button> Página '+page+' de '+pages+' <button id="next">Próxima</button></div>':''));
+ if($('#prev')){$('#prev').disabled=page===1;$('#next').disabled=page===pages;$('#prev').onclick=()=>{page--;renderView()};$('#next').onclick=()=>{page++;renderView()}}
+ }else node.innerHTML=box('Clientes com compras pagas',table(['E-mail','Compras','Total gasto','Última compra'],d.clients.map(c=>[safe(c.email),c.count,money(c.total),dateText(c.last)])));
+}
+function exportCsv(){
+ const cell=v=>'"'+String(v??'').replace(/^[\s]*[=+@-]/,"'$&").replaceAll('"','""')+'"';
+ const rows=[['Código','E-mail','Data','Status','Total (BRL)'],...filteredOrders().map(o=>[o.id,o.email,dateText(o.created),o.status,(o.total/100).toFixed(2).replace('.',',')])];
+ const url=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(cell).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='pedidos-'+reportData.start+'-'+reportData.end+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function detail(title,html){$('#detail-title').textContent=title;$('#detail-body').innerHTML=html;$('#detail').showModal()}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;
+ try{
+ if(b.hasAttribute('data-close'))return b.closest('dialog').close();
+ if(b.dataset.tab!==undefined){tabIndex=Number(b.dataset.tab);page=1;document.querySelector('aside').classList.remove('open');$('#menu').setAttribute('aria-expanded','false');setupView()}
+ if(b.id==='new')$('#drawer').showModal();
+ if(b.id==='menu')b.setAttribute('aria-expanded',String(document.querySelector('aside').classList.toggle('open')));
+ if(b.dataset.order){const o=reportData.orders.find(o=>o.id===b.dataset.order);detail('Detalhes do pedido','<p>'+safe(o.id)+'</p><p>'+safe(o.email)+' · '+dateText(o.created)+'</p><p>'+safe(o.status)+' · '+money(o.total)+'</p>'+table(['PDF','Preço no pedido'],o.items.map(i=>[safe(i.title),Number.isSafeInteger(i.price)?money(i.price):'Preço não registrado'])))}
+ if(b.dataset.hide&&confirm('Ocultar este PDF da loja?')){await api('/api/admin/products/'+b.dataset.hide,{method:'DELETE'});await loadDashboard()}
+ if(b.dataset.edit){const p=reportData.products.find(p=>p.id===b.dataset.edit);detail('Editar produto','<form id="edit-form"><label>Título<input name="title" maxlength="100" required value="'+safe(p.title)+'"></label><label>Categoria<input name="subject" maxlength="60" value="'+safe(p.subject)+'"></label><label>Preço (R$)<input name="price" type="number" min="0" max="100000" step="0.01" required value="'+p.price/100+'"></label><button class="primary">Salvar</button><p role="status"></p></form>');
+ $('#edit-form').onsubmit=async ev=>{ev.preventDefault();const form=ev.target,v=Object.fromEntries(new FormData(form));try{await api('/api/admin/products/'+p.id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({...v,price:Math.round(Number(v.price)*100)})});$('#detail').close();await loadDashboard()}catch(err){form.querySelector('p').textContent=err.message}}}
+ }catch(err){$('#status').textContent=err.message}
+});
+document.addEventListener('DOMContentLoaded',()=>{
+ $('#period').onchange=()=>{$('#dates').hidden=$('#period').value!=='custom';if($('#dates').hidden)loadDashboard()};
+ $('#dates').onsubmit=e=>{e.preventDefault();loadDashboard()};
+});

@@ -198,6 +198,22 @@ module.exports = function createCloudStore(options) {
       else {await rest(`products?id=eq.${material.id}`, {method: 'PATCH', data: {ativo: false}}); send(res, 200, {ok: true});}
       return true;
     }
+    if(route==='/api/admin/report'&&method==='GET'){
+      await requireAdmin(req);
+      async function all(read){const result=[];for(let offset=0;;){const batch=await read('&limit=500&offset='+offset);result.push(...batch);if(!batch.length)break;offset+=batch.length;}return result}
+      const [catalog,list]=await Promise.all([all(products),all(orders)]);
+      const params=new URL(req.url,'http://localhost').searchParams;
+      try{send(res,200,require('./admin-report.cjs')(catalog,list,params))}catch(e){throw error(e.message,400)}return true;
+    }
+    if(adminProduct&&!adminProduct[2]&&method==='PATCH'){
+      await requireAdmin(req);
+      const data=json(await body(req)),title=String(data.title||'').trim(),subject=String(data.subject||'').trim();
+      if(!title||title.length>100||subject.length>60||!Number.isSafeInteger(data.price)||data.price<0||data.price>10000000)throw error('Confira o título, a categoria e o preço.',400);
+      const material=(await products('&id=eq.'+adminProduct[1]))[0];if(!material)throw error('Produto não encontrado.',404);
+      const patch={titulo:title,tema:subject,preco_centavos:data.price};
+      if(data.price!==material.price)patch.stripe_price_id=null;
+      await rest('products?id=eq.'+material.id,{method:'PATCH',data:patch});send(res,200,{ok:true});return true;
+    }
     if (route === '/api/admin/orders' && method === 'GET') {await requireAdmin(req); send(res, 200, await orders()); return true;}
     if (route === '/api/checkout' && method === 'POST') {
       const user = await requireUser(req);
