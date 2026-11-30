@@ -18,7 +18,16 @@ function render(){
  const query=normalizeTheme($('#search').value),subject=$('#filter-subject').value;
  const list=products.filter(p=>(!subject||productMatchesTheme(p,subject))&&(!query||normalizeTheme([p.title,p.subject,p.description,p.grade].join(' ')).includes(query)));
  $('#material-count').textContent=`${list.length} ${list.length===1?'material':'materiais'}`;$('#empty-state').hidden=list.length>0;
- $('#material-grid').innerHTML=list.map(p=>`<article class="material"><button class="material-cover" type="button" data-preview="${safe(p.id)}" aria-label="Ver capa e prévia de ${safe(p.title)}">${p.previewUrls?.[0]?`<img src="${safe(p.previewUrls[0])}" alt="Capa de ${safe(p.title)}" loading="lazy">`:`<span class="cover-fallback">${safe(p.title)}</span>`}</button><div class="material-top"><span class="material-level">${safe(p.level)}</span><span class="material-grade">${safe(p.grade||'Faixa etária não informada')}</span></div><h3>${safe(p.title)}</h3><div class="meta"><span>${p.pageCount||0} páginas · PDF</span><strong>${money(p.price)}</strong></div><div class="material-actions"><button class="material-preview-link" type="button" data-preview="${safe(p.id)}">Ver prévia</button><button class="button button-buy material-add" type="button" data-add="${safe(p.id)}">Adicionar ao carrinho</button></div></article>`).join('');
+ $('#material-grid').innerHTML=list.map(p=>`<article class="material"><button class="material-cover" type="button" data-preview="${safe(p.id)}" aria-label="Ver capa e prévia de ${safe(p.title)}">${p.previewUrls?.[0]?`<img src="${safe(p.previewUrls[0])}" alt="Capa de ${safe(p.title)}" loading="lazy">`:`<span class="cover-fallback">${safe(p.title)}</span>`}</button><div class="product-body">
+   <span class="product-stage">${[p.level,p.grade].filter(Boolean).map(safe).join(' · ')}</span>
+   <h3>${safe(p.title)}</h3>
+   <span class="product-format">${p.pageCount>0?safe(p.pageCount)+(Number(p.pageCount)===1?' página · ':' páginas · '):''}PDF</span>
+   <div class="product-footer">
+     <strong class="product-price">${money(p.price)}</strong>
+     <button class="product-buy" type="button" data-add="${safe(p.id)}">Adicionar ao carrinho</button>
+     <button class="product-preview" type="button" data-preview="${safe(p.id)}">Ver prévia</button>
+   </div>
+ </div></article>`).join('');
  $('#material-grid').querySelectorAll('[data-preview]').forEach(button=>button.onclick=()=>openProductPreview(button.dataset.preview));$('#material-grid').querySelectorAll('[data-add]').forEach(button=>button.onclick=()=>{addToCart(button.dataset.add);showCart()});observeFadeTargets($('#material-grid').querySelectorAll('.material'));
 }
 function saveCart(){localStorage.setItem('pequenos-cart',JSON.stringify(cart));$('#cart-count').textContent=cart.length}
