@@ -14,9 +14,19 @@ const currentYear=new Date().getFullYear();
 let seasonalMonth=currentMonth;
 let previewModalProduct,previewModalPages=[],previewModalIndex=0,touchStartX=null;
 function findThemeProduct(theme){return products.find(p=>normalizeTheme(p.subject)===normalizeTheme(theme))||products.find(p=>productMatchesTheme(p,theme))}
+let panelsOnly=location.hash==='#paineis-interativos';
+window.addEventListener('hashchange',()=>{
+ const hash=location.hash;
+ if(!['#acervo','#paineis-interativos','#inicio',''].includes(hash))return;
+ panelsOnly=hash==='#paineis-interativos';
+ $('#search').value='';$('#filter-subject').value='';render();
+});
 function render(){
+ $('#paineis-interativos').textContent=panelsOnly?'Painéis interativos':'Loja de PDFs';
+ $('#empty-state h3').textContent=panelsOnly?'Nenhum painel interativo encontrado':'Este espaço está esperando as próximas atividades';
+ $('#empty-state-message').textContent=panelsOnly?'Você pode pedir um aviso para quando houver novidades neste acervo.':'Não encontramos materiais com esses filtros. Quer receber um aviso quando houver novidades?';
  const query=normalizeTheme($('#search').value),subject=$('#filter-subject').value;
- const list=products.filter(p=>(!subject||productMatchesTheme(p,subject))&&(!query||normalizeTheme([p.title,p.subject,p.description,p.grade].join(' ')).includes(query)));
+ const list=products.filter(p=>(!panelsOnly||[p.subject,p.title].some(value=>/\b(painel interativo|paineis interativos)\b/.test(normalizeTheme(value))))&&(!subject||productMatchesTheme(p,subject))&&(!query||normalizeTheme([p.title,p.subject,p.description,p.grade].join(' ')).includes(query)));
  $('#material-count').textContent=`${list.length} ${list.length===1?'material':'materiais'}`;$('#empty-state').hidden=list.length>0;
  $('#material-grid').innerHTML=list.map(p=>`<article class="material"><button class="material-cover" type="button" data-preview="${safe(p.id)}" aria-label="Ver capa e prévia de ${safe(p.title)}">${p.previewUrls?.[0]?`<img src="${safe(p.previewUrls[0])}" alt="Capa de ${safe(p.title)}" loading="lazy">`:`<span class="cover-fallback">${safe(p.title)}</span>`}</button><div class="product-body">
    <span class="product-stage">${[p.level,p.grade].filter(Boolean).map(safe).join(' · ')}</span>
@@ -39,7 +49,7 @@ const factsToggle=$('#hero-facts-toggle');factsToggle.onclick=()=>{const paused=
 $('#clear-filters').onclick=()=>{$('#search').value='';$('#filter-subject').value='';render()};
 
 $('#cart-button').onclick=showCart;$('#close-cart').onclick=()=>$('#cart-dialog').close();
-$('#empty-alert-link').onclick=event=>{event.preventDefault();openThemeAlert('novos materiais')};
+$('#empty-alert-link').onclick=event=>{event.preventDefault();openThemeAlert(panelsOnly?'Painéis interativos':'novos materiais')};
 $('#footer-alert-link').onclick=event=>{event.preventDefault();openThemeAlert('novos materiais')};
 $('#month-toggle').onclick=()=>{seasonalMonth=(seasonalMonth+1)%12;updateSubjects();renderSeasonal()};
 $('#close-theme-alert').onclick=()=>$('#theme-alert-dialog').close();

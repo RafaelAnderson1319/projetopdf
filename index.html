@@ -13,7 +13,7 @@
 <body>
   <header class="site-header" id="inicio">
     <a class="brand brand-logo" href="#inicio" aria-label="Pequenos Brincantes, início"><img src="brand-logo.png" alt="Pequenos Brincantes — Atividades Educativas"></a>
-    <nav class="home-menu" aria-label="Navegação principal"><a href="#acervo">Atividades</a><a href="/painel_admin">Painel</a><a href="#seasonal-section">Calendários</a><a href="#perguntas">Ajuda</a></nav>
+    <nav class="home-menu" aria-label="Navegação principal"><a href="#acervo">Atividades</a><a href="#paineis-interativos">Painéis interativos</a><a href="#seasonal-section">Calendários</a><a href="#perguntas">Ajuda</a></nav>
     <div class="header-actions"><a class="account-chip" id="account-link" href="/account">Entrar</a><button class="button button-green header-add" id="cart-button" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 11.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 1.9-1.4L21 9H6"/><circle cx="9.5" cy="20" r="1"/><circle cx="17.5" cy="20" r="1"/></svg><span>Carrinho</span><span id="cart-count">0</span></button></div>
   </header>
 
@@ -39,7 +39,7 @@
     <div class="hero-facts" aria-label="Informações da loja"><div class="hero-facts-track"><div class="hero-facts-group"><span>Download imediato</span><span>Pagamento Stripe</span><span>Impressão em A4</span></div><div class="hero-facts-group" aria-hidden="true"><span>Download imediato</span><span>Pagamento Stripe</span><span>Impressão em A4</span></div></div><button class="facts-toggle" id="hero-facts-toggle" type="button" aria-pressed="false" aria-label="Pausar movimento da faixa">Pausar</button></div>
 
 <section class="section" id="acervo">
-      <div class="container"><div class="section-heading"><div><span class="eyebrow">MATERIAIS PARA SUA TURMA</span><h2>Loja de PDFs</h2><p>Pesquise pelo título ou tema e filtre pela etapa de ensino.</p></div><span class="count-pill" id="material-count">0 materiais</span></div>
+      <div class="container"><div class="section-heading"><div><span class="eyebrow">MATERIAIS PARA SUA TURMA</span><h2 id="paineis-interativos">Loja de PDFs</h2><p>Pesquise pelo título ou tema e filtre pela etapa de ensino.</p></div><span class="count-pill" id="material-count">0 materiais</span></div>
         <div class="filter-bar"><label class="search-field"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.5"/><path d="m16 16 4 4"/></svg><input id="search" type="search" placeholder="Buscar por título ou tema" aria-label="Buscar materiais"></label><label class="filter-field">Tema<select id="filter-subject"><option value="">Todos os temas</option></select></label><button class="clear-button" id="clear-filters" type="button">Limpar filtros</button></div>
         <div class="material-grid" id="material-grid" aria-live="polite"></div>
         <div class="empty-state" id="empty-state"><svg class="empty-drawing" viewBox="0 0 120 88" aria-hidden="true"><path d="M15 72h88M26 66V26l28-12 30 12v40M37 35h12m16 0h12M38 47h35M39 57h24"/><path d="M83 64c0-9 5-15 12-18m-7 13c-8-5-15-5-20-1m27-8c0-8 4-13 9-16"/><path d="M18 72c4-6 9-6 13 0m48 0c4-6 9-6 13 0"/><circle cx="48" cy="40" r="1"/><circle cx="70" cy="40" r="1"/></svg><h3>Este espaço está esperando as próximas atividades</h3><p id="empty-state-message">Não encontramos materiais com esses filtros. Quer receber um aviso quando houver novidades?</p><a class="text-link" id="empty-alert-link" href="#theme-alert-dialog">Avise-me quando chegar</a></div>
