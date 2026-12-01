@@ -18,6 +18,7 @@ class Result extends Writable {
 }
 function setup(t) {
   const db = {
+    theme_alerts: [],
     store_sessions: ['alice','bob'].map((token, i) => ({token_hash: hash(token), user_id: i ? otherId : userId, kind: 'customer', expires_at: '2099-01-01T00:00:00Z'})),
     profiles: [{id: userId, nome: 'Alice', email: 'alice@example.com'}, {id: otherId, nome: 'Bob', email: 'bob@example.com'}],
     products: [{id: productId, titulo: 'Meu PDF', descricao: '', preco_centavos: 1290, nivel: 'Infantil', tema: 'Letras', ano: '', ativo: true, created_at: new Date().toISOString(), preview_urls: [], page_count: 1, pdf_path: 'protected.pdf'}],
