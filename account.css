@@ -103,3 +103,37 @@ body,.account-page,.admin-main{background:var(--color-1);color:var(--color-5)}
 @media(max-width:760px){.library-actions .button-whatsapp{flex-basis:100%}}
 .auth-story>img{align-self:flex-start;margin-left:-28px}
 @media(max-width:560px){.auth-story>img{margin-left:-21px}}
+
+/* Biblioteca: compras e arquivos com hierarquia visual mais clara. */
+.library-shell{width:min(1160px,calc(100% - 48px));margin:48px auto 88px}
+.library-heading{align-items:center;gap:28px;margin-bottom:30px}
+.library-heading>div>p{margin:0 0 8px;color:#4f6b3a;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase}
+.library-heading h1{margin:0;color:#405b32;font-size:clamp(2.6rem,5vw,3.5rem);line-height:1.05}
+.library-heading>div>span{max-width:560px;margin-top:10px;color:#43523c;font-size:1rem;line-height:1.55}
+.library-actions{justify-content:flex-end;gap:10px}
+.library-actions .button{min-height:46px;padding:12px 18px;border-radius:7px;font-size:.88rem;font-weight:800}
+.library-actions #logout-button{border-color:#7c896d;background:transparent;color:#405b32}
+.library-summary{min-height:112px;align-items:center;gap:22px;margin:0 0 28px;padding:20px 24px;border:1px solid #d9dccb;border-left:5px solid #4f6b3a;border-radius:9px;background:#eeecdc}
+.library-summary>div{display:grid;gap:6px}
+.library-summary span{color:#4b5d40;font-size:.82rem;font-weight:800;letter-spacing:.04em}
+.library-summary strong{color:#405b32;font:700 3rem/1 Fraunces,Georgia,serif}
+.library-summary p{max-width:360px;margin:0 0 2px;color:#4b5d40;font-size:.9rem;line-height:1.45;text-align:right}
+.library-list{gap:18px}
+.order-group{padding:22px 24px;border:1px solid #d9dccb;border-radius:11px;background:#fffdf7;box-shadow:0 4px 14px rgb(48 62 39 / 6%)}
+.order-group>header{align-items:center;gap:16px;padding-bottom:16px;border-bottom:1px solid #e5e7dc}
+.order-group>header span{width:max-content;margin-bottom:7px;padding:5px 9px;border-radius:20px;background:#eaf0e2;color:#405b32;font-size:.7rem;letter-spacing:.07em}
+.order-group>header strong{color:#405b32;font:700 1.18rem/1.35 var(--font-display,Georgia,serif)}
+.order-group time{color:#55634e;font-size:.85rem;white-space:nowrap}
+.purchased-files{display:grid;gap:10px;padding-top:14px}
+.purchased-file{grid-template-columns:54px minmax(0,1fr) auto;gap:16px;padding:12px;border:1px solid #e5e7dc;border-radius:8px;background:#fbf8ee}
+.purchased-file strong{color:#33442f;font-size:1rem;line-height:1.4}
+.purchased-file small{margin-top:3px;color:#5c6856;font-size:.8rem}
+.file-type{width:48px;height:54px;border:0;border-radius:8px;background:#4f6b3a;color:#fffdf0;font-size:.72rem;letter-spacing:.06em}
+.purchased-file a.button{display:inline-flex;align-items:center;justify-content:center;min-width:132px;min-height:46px;padding:10px 16px;border:1px solid #4f6b3a;border-radius:7px;background:#4f6b3a;color:#fffdf0;font-size:.86rem;font-weight:800;text-decoration:none;transition:background .15s ease,transform .15s ease}
+.purchased-file a.button::before{content:"↓";margin-right:8px;font-size:1.1rem}
+.purchased-file a.button:hover{transform:translateY(-1px);background:#405b32}
+.purchased-file .unavailable{padding:10px 12px;border-radius:6px;background:#f2ece0;color:#685d47;font-weight:700}
+.order-group.pending{border:1px solid #cfaa59;border-left:5px solid #b9892f;border-radius:10px;background:#fffaf0}
+.order-group.pending>p{margin:15px 0 0;color:#4f4a3b;font-size:.9rem;line-height:1.55}
+@media(max-width:760px){.library-shell{width:calc(100% - 32px);margin:30px auto 60px}.library-heading{gap:18px}.library-actions{justify-content:flex-start}.library-actions .button{flex:1 1 auto}.library-summary{min-height:96px;padding:18px}.library-summary p{max-width:260px}}
+@media(max-width:560px){.library-shell{width:calc(100% - 24px);margin:24px auto 48px}.library-heading h1{font-size:2.55rem}.library-heading>div>span{font-size:.92rem}.library-actions{display:grid;grid-template-columns:1fr 1fr;width:100%}.library-actions .button{width:100%;min-height:46px;padding:10px 8px;font-size:.8rem}.library-actions .button-whatsapp{grid-column:1/-1;flex-basis:auto}.library-summary{align-items:flex-start;flex-direction:column;gap:12px;margin-bottom:20px}.library-summary strong{font-size:2.6rem}.library-summary p{display:block;max-width:none;text-align:left}.order-group{padding:17px 14px}.order-group>header{align-items:flex-start;flex-direction:column;gap:8px}.order-group time{white-space:normal}.purchased-file{grid-template-columns:46px minmax(0,1fr);gap:10px;padding:10px}.file-type{width:42px;height:48px}.purchased-file a.button,.purchased-file .unavailable{grid-column:1/-1;width:100%}}
