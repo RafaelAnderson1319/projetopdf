@@ -19,6 +19,10 @@
       "use": "@vercel/static"
     },
     {
+      "src": "atelie-icone.png",
+      "use": "@vercel/static"
+    },
+    {
       "src": "assets/@(categories|app|account|dashboard|admin-chart|admin-views).js",
       "use": "@vercel/static"
     },
