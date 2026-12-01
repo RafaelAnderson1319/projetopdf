@@ -67,7 +67,7 @@ function currentUser(req){const id=userSessions.get(cookies(req).pequenos_sessio
 function requireAdmin(req,res){if(adminAuthenticated(req))return true;send(res,401,{error:'Acesso do administrador necessário'});return false}
 function requireUser(req,res){const user=currentUser(req);if(user)return user;send(res,401,{error:'Entre na sua conta para continuar'});return null}
 function publicUser(user){return{id:user.id,name:user.name,email:user.email}}
-function publicProduct(p){return{coverUrl:p.coverUrl||p.previewUrls?.[0]||null,id:p.id,title:p.title,level:p.level,subject:p.subject,grade:p.grade,description:p.description,price:p.price,created:p.created,active:p.active!==false,previewUrls:Array.isArray(p.previewUrls)?p.previewUrls.slice(0,1):[],pageCount:Number(p.pageCount)||0}}
+function publicProduct(p){return{coverUrl:p.coverUrl||p.previewUrls?.[0]||null,id:p.id,title:p.title,level:p.level,subject:p.subject,grade:p.grade,description:p.description,price:p.price,compareAtPrice:p.compareAtPrice||null,promotionPercent:p.promotionPercent||null,created:p.created,active:p.active!==false,previewUrls:Array.isArray(p.previewUrls)?p.previewUrls.slice(0,1):[],pageCount:Number(p.pageCount)||0}}
 async function publicCatalog(){
   const base=process.env.CATALOG_SUPABASE_URL;
   const key=process.env.CATALOG_SUPABASE_PUBLISHABLE_KEY;
@@ -99,7 +99,7 @@ async function stripeSession(order,items,req){
   params.set('customer_email',order.email);
   params.set('metadata[order_id]',order.id);
   params.set('metadata[user_id]',order.userId);
-  items.forEach((p,i)=>{if(p.stripePriceId)params.set(`line_items[${i}][price]`,p.stripePriceId);else{params.set(`line_items[${i}][price_data][currency]`,'brl');params.set(`line_items[${i}][price_data][unit_amount]`,String(p.price));params.set(`line_items[${i}][price_data][product_data][name]`,p.title)}params.set(`line_items[${i}][quantity]`,'1')});
+  items.forEach((p,i)=>{params.set(`line_items[${i}][price_data][currency]`,'brl');params.set(`line_items[${i}][price_data][unit_amount]`,String(p.price));params.set(`line_items[${i}][price_data][product_data][name]`,p.title);params.set(`line_items[${i}][quantity]`,'1')});
   const response=await fetch('https://api.stripe.com/v1/checkout/sessions',{method:'POST',headers:{Authorization:`Bearer ${stripeKey}`,'Content-Type':'application/x-www-form-urlencoded'},body:params});
   const data=await response.json();
   if(!response.ok)throw new Error(data.error?.message||'Falha ao criar pagamento');
@@ -178,7 +178,7 @@ async function googleProviderEnabled(){if(!supabaseUrl||!supabaseAuthApiKey)retu
 
 const cloudStore=supabaseUrl&&supabaseServiceRoleKey?require('./cloud-store.cjs')({
   base:supabaseUrl.replace(/\/$/,''),secret:supabaseServiceRoleKey,authKey:supabaseAuthApiKey,
-  send,body,json,cookies,sessionCookie,publicProduct,renderPdfPreviews,storePreview,saveCover,
+  dataRoot:DATA,send,body,json,cookies,sessionCookie,publicProduct,renderPdfPreviews,storePreview,saveCover,
   stripeSession,stripeStatus,stripeSessionByPaymentIntent,ensureStripeProduct,verifiedWebhook,stripeReady:!!stripeKey,webhookReady:!!webhookSecret,
   adminPassword:process.env.WONDERLEARN_ADMIN_PASSWORD||'',safeEqual,publicBase:(process.env.PUBLIC_BASE_URL||'http://localhost:3000').replace(/\/$/,'')
 }):null;

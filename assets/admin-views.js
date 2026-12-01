@@ -1,5 +1,5 @@
 let reportData,tabIndex=0,requestId=0,page=1,ranking='sales',group='daily';
-const viewNames=['Visão geral','Produtos','Pedidos','Clientes','Sugestões'];
+const viewNames=['Visão geral','Produtos','Pedidos','Clientes','Sugestões','Cupons e promoções'];
 const dateText=t=>new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',dateStyle:'short',timeStyle:'short'}).format(t);
 const empty=msg=>'<p>'+safe(msg)+'</p>';
 const box=(title,body,wide=false)=>'<section class="panel '+(wide?'wide':'')+'"><h2>'+safe(title)+'</h2>'+body+'</section>';
@@ -30,6 +30,24 @@ function setupView(){
 }
 function filteredOrders(){const q=$('#order-search').value.trim().toLowerCase(),status=$('#order-status').value;return reportData.orders.filter(o=>(!status||o.status===status)&&[o.id,o.email].some(v=>String(v||'').toLowerCase().includes(q)))}
 function ordersTable(orders){return table(['Código','E-mail','Data','Status','Total'],orders.map(o=>['<button data-order="'+safe(o.id)+'">'+safe(o.id.slice(0,8))+'</button>',safe(o.email),dateText(o.created),safe(o.status),money(o.total)]))}
+async function renderCampaigns(node){
+ node.textContent='Carregando cupons e promoções…';
+ try{
+  const [data,products]=await Promise.all([api('/api/admin/campaigns'),api('/api/admin/products')]);
+  if(tabIndex!==5)return;
+  const couponRows=data.coupons.map(c=>'<article class="campaign-row"><div><strong>'+safe(c.code)+'</strong><small>'+safe(c.kind==='fixed'?money(Math.round(c.amount*100))+' de desconto':c.amount+'% de desconto')+' · '+safe(c.expires||'Sem validade')+'</small></div><span>'+(c.limit&&c.used>=c.limit?'Esgotado':'Ativo')+'</span><button data-remove-campaign="coupon:'+safe(c.id)+'">Encerrar</button></article>').join('');
+  const promotionRows=data.promotions.map(c=>{const p=products.find(x=>x.id===c.productId);return p?'<article class="campaign-row"><div><strong>'+safe(p.title)+'</strong><small>'+c.amount+'% de desconto · '+safe(c.expires||'Sem validade')+'</small></div><span>Ativa</span><button data-remove-campaign="promotion:'+safe(c.id)+'">Encerrar</button></article>':''}).join('');
+  node.innerHTML='<div class="campaign-columns"><section class="panel"><h2>Novo cupom</h2><form id="coupon-create"><label>Código<input name="code" maxlength="24" pattern="[A-Za-z0-9_-]{3,24}" required placeholder="BEMVINDO10"></label><div class="form-row"><label>Tipo<select name="discountType"><option value="percent">Porcentagem</option><option value="fixed">Valor em reais</option></select></label><label>Desconto<input name="amount" type="number" min="1" step="0.01" value="10" required></label></div><div class="form-row"><label>Validade<input name="expires" type="date"></label><label>Limite de usos<input name="limit" type="number" min="1" placeholder="Sem limite"></label></div><button class="primary">Criar cupom</button><p role="status"></p></form></section><section class="panel"><h2>Nova promoção</h2><form id="promotion-create"><label>Produto<select name="productId">'+products.filter(p=>p.active).map(p=>'<option value="'+safe(p.id)+'">'+safe(p.title)+' · '+money(p.price)+'</option>').join('')+'</select></label><div class="form-row"><label>Desconto (%)<input name="amount" type="number" min="1" max="90" value="20"></label><label>Validade<input name="expires" type="date"></label></div><button class="primary">Ativar promoção</button><p role="status"></p></form></section></div><section class="panel campaign-list"><h2>Cupons cadastrados</h2>'+ (couponRows||'<p>Nenhum cupom cadastrado.</p>')+'</section><section class="panel campaign-list"><h2>Produtos em promoção</h2>'+(promotionRows||'<p>Nenhum produto em promoção.</p>')+'</section>';
+  $('#coupon-create').onsubmit=ev=>saveCampaignForm(ev,'coupon');
+  $('#promotion-create').onsubmit=ev=>saveCampaignForm(ev,'promotion');
+  node.querySelectorAll('[data-remove-campaign]').forEach(b=>b.onclick=async()=>{const [kind,id]=b.dataset.removeCampaign.split(':');await api('/api/admin/campaigns/'+kind+'/'+id,{method:'DELETE'});renderCampaigns(node)});
+ }catch(error){node.textContent=error.message}
+}
+async function saveCampaignForm(event,kind){
+ event.preventDefault();const form=event.currentTarget,status=form.querySelector('[role=status]'),value=Object.fromEntries(new FormData(form));
+ try{await api('/api/admin/campaigns',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...value,kind,amount:Number(value.amount),limit:Number(value.limit)||0})});renderCampaigns($('#content'))}
+ catch(error){status.textContent=error.message}
+}
 async function renderInbox(node){
  node.textContent='Carregando sugestões…';
  try{
@@ -38,7 +56,7 @@ async function renderInbox(node){
  }catch(error){if(tabIndex===4)node.textContent=error.message}
 }
 function renderView(){
- window.clearAdminChart();const d=reportData,node=$('#content');if(!d)return; if(tabIndex===4){renderInbox(node);return}
+ window.clearAdminChart();const d=reportData,node=$('#content');if(!d)return; if(tabIndex===4){renderInbox(node);return} if(tabIndex===5){renderCampaigns(node);return}
  if(tabIndex===0){
  const names=['Faturamento','Pedidos pagos','Ticket médio','PDFs vendidos','Clientes únicos','Pedidos pagos (%)'];
  const metrics=d.metrics.map((n,i)=>{

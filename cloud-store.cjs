@@ -4,7 +4,7 @@ const {Readable} = require('node:stream');
 // All privileged requests stay on the server. No secret or PDF path is returned
 // to the browser. Local development without Supabase still uses server.cjs.
 module.exports = function createCloudStore(options) {
-  const {base, secret, authKey, send, body, json, cookies, sessionCookie,
+  const {base, secret, authKey, send, body, json, cookies, sessionCookie, dataRoot,
     publicProduct, renderPdfPreviews, storePreview, saveCover, stripeSession, stripeStatus, stripeSessionByPaymentIntent, ensureStripeProduct,
     verifiedWebhook, stripeReady, webhookReady, adminPassword, safeEqual, publicBase} = options;
   const headers = {apikey: secret, Authorization: `Bearer ${secret}`};
@@ -84,7 +84,45 @@ module.exports = function createCloudStore(options) {
       level: row.nivel, subject: row.tema, grade: row.ano, active: row.ativo,
       coverUrl: row.capa_url, created: Date.parse(row.created_at), previewUrls: row.preview_urls, pageCount: row.page_count, pdfPath: row.pdf_path, stripePriceId:row.stripe_price_id};
   }
+  const campaignKinds={coupon:'__store_coupon_v1__',promotion:'__store_promotion_v1__'};
+  async function campaignRows(kind){
+    if(!base) return require('node:fs').existsSync(require('node:path').join(dataRoot,'campaigns.json'))?(JSON.parse(require('node:fs').readFileSync(require('node:path').join(dataRoot,'campaigns.json'),'utf8'))[kind]||[]):[];
+    return (await rest(`theme_alerts?theme=eq.${campaignKinds[kind]}&select=id,contact,created_at&order=created_at.desc`)).map(r=>{const v=JSON.parse(r.contact);return{id:r.id,code:v.c,kind:v.k,amount:v.a,expires:v.e||'',limit:v.l||0,used:v.u||0,active:v.z!==false,productId:v.x,created_at:r.created_at}});
+  }
+  async function saveCampaign(kind,value,id){
+    if(!base){
+      const fs=require('node:fs'),path=require('node:path'),file=path.join(dataRoot,'campaigns.json'),data=fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):{coupon:[],promotion:[]};
+      if(id)data[kind]=data[kind].map(x=>x.id===id?{...x,...value}:x);else data[kind].unshift({id:crypto.randomUUID(),...value,created_at:new Date().toISOString()});fs.writeFileSync(file,JSON.stringify(data));return;
+    }
+    const compact=kind==='coupon'?{c:value.code,k:value.kind,a:value.amount,e:value.expires||'',l:Number(value.limit)||0,u:Number(value.used)||0,z:value.active!==false}:{x:value.productId,a:value.amount,e:value.expires||'',z:value.active!==false};
+    const row={theme:campaignKinds[kind],contact:JSON.stringify(compact)};
+    if(id) await rest(`theme_alerts?id=eq.${id}`,{method:'PATCH',data:{contact:row.contact}});
+    else await rest('theme_alerts',{method:'POST',data:row});
+  }
+  async function deleteCampaign(kind,id){
+    if(!base){const fs=require('node:fs'),path=require('node:path'),file=path.join(dataRoot,'campaigns.json'),data=fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):{coupon:[],promotion:[]};data[kind]=(data[kind]||[]).filter(x=>x.id!==id);fs.writeFileSync(file,JSON.stringify(data));return;}
+    await rest(`theme_alerts?id=eq.${id}&theme=eq.${campaignKinds[kind]}`,{method:'DELETE'});
+  }
   async function products(filter = '') {return (await rest(`products?select=*&order=created_at.desc${filter}`)).map(product);}
+  function activeCampaign(c,now=new Date()){
+    return c.active!==false&&(!c.expires||new Date(c.expires+'T23:59:59-03:00')>=now)&&(!c.limit||Number(c.used||0)<Number(c.limit));
+  }
+  async function campaignCatalog(items){
+    const promos=(await campaignRows('promotion')).filter(c=>activeCampaign(c));
+    return items.map(p=>{const c=promos.find(x=>x.productId===p.id);if(!c)return p;const old=p.price;p.price=Math.max(1,Math.round(old*(1-Number(c.amount)/100)));p.compareAtPrice=old;p.promotionPercent=Number(c.amount);return p});
+  }
+  async function checkoutAmounts(items,code){
+    const prepared=await campaignCatalog(items.map(p=>({...p})));
+    let percent=0,coupon=null;
+    if(code){
+      coupon=(await campaignRows('coupon')).find(c=>c.code===String(code).trim().toUpperCase()&&activeCampaign(c));
+      if(!coupon)throw error('Cupom inválido, expirado ou sem usos disponíveis.',400);
+      percent=coupon.kind==='fixed'?Math.min(100,Number(coupon.amount)*100/Math.max(1,prepared.reduce((n,p)=>n+p.price,0))):Number(coupon.amount);
+    }
+    const prices=prepared.map(p=>p.price),subtotal=prices.reduce((a,b)=>a+b,0),discount=Math.min(subtotal,coupon?.kind==='fixed'?Math.round(Number(coupon.amount)*100):Math.round(subtotal*percent/100));
+    if(discount)prices[prices.length-1]-=discount;
+    return {items:prepared.map((p,i)=>({...p,price:prices[i]})),subtotal,total:subtotal-discount,discount,coupon};
+  }
   function order(row) {
     return {id: row.id, userId: row.user_id, email: row.email, items: row.items, total: row.total,
       status: row.status, created: Date.parse(row.created_at), paidAt: row.paid_at ? Date.parse(row.paid_at) : null, session: row.stripe_session_id};
@@ -167,7 +205,29 @@ module.exports = function createCloudStore(options) {
       const rows=await rest('theme_alerts?theme=eq.__customer_suggestion_v1__&select=message:contact,created_at&order=created_at.desc');
       send(res,200,rows);return true;
     }
-    if (route === '/api/products' && method === 'GET') {send(res, 200, (await products('&ativo=eq.true')).map(publicProduct)); return true;}
+    if(route==='/api/admin/campaigns'&&method==='GET'){
+      await requireAdmin(req);send(res,200,{coupons:await campaignRows('coupon'),promotions:await campaignRows('promotion')});return true;
+    }
+    if(route==='/api/admin/campaigns'&&method==='POST'){
+      await requireAdmin(req);const v=json(await body(req)),kind=v.kind==='promotion'?'promotion':'coupon';
+      const code=String(v.code||'').trim().toUpperCase(),amount=Number(v.amount);
+      if(kind==='coupon'&&(!/^[A-Z0-9_-]{3,24}$/.test(code)||!Number.isFinite(amount)||amount<=0||amount>(v.discountType==='fixed'?500:90)))throw error('Confira o código e o desconto do cupom.',400);
+      if(kind==='promotion'&&(!/^[a-f0-9-]{36}$/.test(v.productId||'')||!Number.isFinite(amount)||amount<=0||amount>90))throw error('Confira o produto e o percentual da promoção.',400);
+      const list=await campaignRows(kind);
+      if(kind==='coupon'&&list.some(c=>c.code===code))throw error('Este código já está cadastrado.',409);
+      if(kind==='promotion'&&list.some(c=>c.productId===v.productId&&activeCampaign(c)))throw error('Este produto já tem uma promoção ativa.',409);
+      const value=kind==='coupon'?{code,kind:v.discountType==='fixed'?'fixed':'percent',amount,expires:v.expires||'',limit:Number(v.limit)||0,used:0,active:true}:{productId:v.productId,amount,expires:v.expires||'',active:true};
+      await saveCampaign(kind,value);send(res,201,{ok:true});return true;
+    }
+    const campaignDelete=route.match(/^\/api\/admin\/campaigns\/(coupon|promotion)\/([a-f0-9-]{36})$/);
+    if(campaignDelete&&method==='DELETE'){await requireAdmin(req);await deleteCampaign(campaignDelete[1],campaignDelete[2]);send(res,200,{ok:true});return true;}
+    if(route==='/api/coupons/validate'&&method==='POST'){
+      const v=json(await body(req)),ids=Array.isArray(v.productIds)?[...new Set(v.productIds)]:[];
+      const catalog=await products('&ativo=eq.true'),items=ids.map(id=>catalog.find(p=>p.id===id)).filter(Boolean);
+      if(!items.length)throw error('Adicione produtos ao carrinho primeiro.',400);
+      const result=await checkoutAmounts(items,v.code);send(res,200,{subtotal:result.subtotal,total:result.total,discount:result.discount});return true;
+    }
+    if (route === '/api/products' && method === 'GET') {send(res, 200, (await campaignCatalog(await products('&ativo=eq.true'))).map(publicProduct)); return true;}
     if (route === '/api/admin/session' && method === 'GET') {send(res, 200, {authenticated: !!await isAdmin(req), signedIn: !!await currentUser(req), stripeReady, webhookReady}); return true;}
     if (route === '/api/admin/login' && method === 'POST') throw error('Entre com a conta Google autorizada.', 405);
     if (route === '/api/admin/logout' && method === 'POST') {send(res, 200, {ok: true}, {'Set-Cookie': await endSession(req)}); return true;}
@@ -176,7 +236,7 @@ module.exports = function createCloudStore(options) {
       const input=json(await body(req));
       send(res,200,{title:await require('./drive-title.cjs')(input.driveId)});return true;
     }
-    if (route === '/api/admin/products' && method === 'GET') {await requireAdmin(req); send(res, 200, (await products()).map(publicProduct)); return true;}
+    if (route === '/api/admin/products' && method === 'GET') {await requireAdmin(req); send(res, 200, (await campaignCatalog(await products())).map(publicProduct)); return true;}
     if (['/api/admin/products','/api/admin/products/import'].includes(route) && method === 'POST') {
       await requireAdmin(req);
       const fromDrive=route.endsWith('/import');
@@ -242,13 +302,15 @@ module.exports = function createCloudStore(options) {
       if (!Array.isArray(input.productIds) || !input.productIds.length || input.productIds.length > 20 || input.productIds.some(id => !/^[a-f0-9-]{36}$/.test(id))) throw error('Escolha de 1 a 20 produtos.', 400);
       const ids = [...new Set(input.productIds)], catalog = await products('&ativo=eq.true'), items = ids.map(id => catalog.find(p => p.id === id));
       if (items.some(p => !p)) throw error('Produto indisponível.', 400);
+      const pricing=await checkoutAmounts(items,input.couponCode);
       const owned = await rest(`purchases?user_id=eq.${user.id}&status=in.(paid,manual)&select=product_id`);
       if (owned.some(p => ids.includes(p.product_id))) throw error('Você já tem um desses materiais na sua biblioteca.', 409);
       const checkout = {id: crypto.randomUUID(), userId: user.id, email: user.email,
-        items: items.map(p => ({id: p.id, title: p.title, price: p.price})), total: items.reduce((sum, p) => sum + p.price, 0)};
+        items: pricing.items.map(p => ({id: p.id, title: p.title, price: p.price})), total: pricing.total};
       await rest('store_orders', {method: 'POST', data: {id: checkout.id, user_id: user.id, email: user.email, items: checkout.items, total: checkout.total}});
-      const session = await stripeSession(checkout, items, req);
+      const session = await stripeSession(checkout, pricing.items, req);
       await rest(`store_orders?id=eq.${checkout.id}&stripe_session_id=is.null`, {method: 'PATCH', data: {stripe_session_id: session.id}});
+      if(pricing.coupon){pricing.coupon.used=Number(pricing.coupon.used||0)+1;await saveCampaign('coupon',pricing.coupon,pricing.coupon.id)}
       send(res, 200, {url: session.url}); return true;
     }
     if (route === '/api/stripe/webhook' && method === 'POST') {

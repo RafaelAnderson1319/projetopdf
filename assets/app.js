@@ -12,6 +12,7 @@ const monthNames=['janeiro','fevereiro','março','abril','maio','junho','julho',
 const currentMonth=new Date().getMonth();
 const currentYear=new Date().getFullYear();
 let seasonalMonth=currentMonth;
+let appliedCouponCode='';
 let previewModalProduct,previewModalPages=[],previewModalIndex=0,touchStartX=null;
 function findThemeProduct(theme){return products.find(p=>normalizeTheme(p.subject)===normalizeTheme(theme))||products.find(p=>productMatchesTheme(p,theme))}
 let panelsOnly=location.hash==='#paineis-interativos';
@@ -39,7 +40,7 @@ grid.innerHTML=list.map(p=>`<article class="material"><button class="material-co
    <h3>${safe(p.title)}</h3>
    <span class="product-format">${p.pageCount>0?safe(p.pageCount)+(Number(p.pageCount)===1?' página · ':' páginas · '):''}PDF</span>
    <div class="product-footer">
-     <strong class="product-price">${money(p.price)}</strong>
+     <strong class="product-price">${p.compareAtPrice?`<s>${money(p.compareAtPrice)}</s> `:''}${money(p.price)}${p.promotionPercent?` <span class="promotion-badge">-${safe(p.promotionPercent)}%</span>`:''}</strong>
      <button class="product-buy" type="button" data-add="${safe(p.id)}">Adicionar ao carrinho</button>
      <button class="product-preview" type="button" data-preview="${safe(p.id)}">Ver prévia</button>
    </div>
@@ -48,7 +49,7 @@ grid.innerHTML=list.map(p=>`<article class="material"><button class="material-co
 }
 function saveCart(){localStorage.setItem('pequenos-cart',JSON.stringify(cart));$('#cart-count').textContent=cart.length}
 function addToCart(id){if(products.some(p=>p.id===id)&&!cart.includes(id))cart.push(id);saveCart()}
-function showCart(){const items=cart.map(id=>products.find(p=>p.id===id)).filter(Boolean);$('#cart-items').innerHTML=items.length?items.map(p=>`<div class="cart-line"><span>${safe(p.title)}</span><strong>${money(p.price)}</strong><button data-remove="${p.id}" aria-label="Remover ${safe(p.title)}">×</button></div>`).join(''):'<p>Seu carrinho está vazio.</p>';$('#cart-total').textContent='Total: '+money(items.reduce((sum,p)=>sum+p.price,0));$('#checkout-button').disabled=!items.length||!stripeReady;$('#cart-message').textContent=stripeReady?'':'O pagamento está sendo configurado. Tente novamente em breve.';$('#cart-items').querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{cart=cart.filter(id=>id!==b.dataset.remove);saveCart();showCart()});if(!$('#cart-dialog').open)$('#cart-dialog').showModal()}
+function showCart(){const items=cart.map(id=>products.find(p=>p.id===id)).filter(Boolean);if(!items.length)appliedCouponCode='';$('#cart-items').innerHTML=items.length?items.map(p=>`<div class="cart-line"><span>${safe(p.title)}</span><strong>${money(p.price)}</strong><button data-remove="${p.id}" aria-label="Remover ${safe(p.title)}">×</button></div>`).join(''):'<p>Seu carrinho está vazio.</p>';$('#cart-total').textContent='Total: '+money(items.reduce((sum,p)=>sum+p.price,0));$('#cart-coupon').value=appliedCouponCode;$('#coupon-status').textContent=appliedCouponCode?'Cupom '+appliedCouponCode+' aplicado.':'';$('#checkout-button').disabled=!items.length||!stripeReady;$('#cart-message').textContent=stripeReady?'':'O pagamento está sendo configurado. Tente novamente em breve.';$('#cart-items').querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{cart=cart.filter(id=>id!==b.dataset.remove);appliedCouponCode='';saveCart();showCart()});if(!$('#cart-dialog').open)$('#cart-dialog').showModal()}
 function openThemeAlert(theme){$('#theme-alert-name').value=theme;$('#theme-alert-description').textContent=theme==='novos materiais'?'Avise-me quando novas atividades forem publicadas.':`Avise-me quando houver materiais de ${theme}.`;$('#theme-alert-message').textContent='';$('#theme-alert-dialog').showModal()}
 $('#search').oninput=render;$('#filter-subject').onchange=render;
 const factsToggle=$('#hero-facts-toggle');factsToggle.onclick=()=>{const paused=$('.hero-facts').classList.toggle('is-paused');factsToggle.setAttribute('aria-pressed',String(paused));factsToggle.textContent=paused?'Retomar':'Pausar';factsToggle.setAttribute('aria-label',paused?'Retomar movimento da faixa':'Pausar movimento da faixa')};
@@ -59,7 +60,8 @@ $('#empty-alert-link').onclick=event=>{event.preventDefault();openThemeAlert(pan
 $('#footer-alert-link').onclick=event=>{event.preventDefault();openThemeAlert('novos materiais')};
 $('#close-theme-alert').onclick=()=>$('#theme-alert-dialog').close();
 $('#theme-alert-form').onsubmit=async event=>{event.preventDefault();const button=event.currentTarget.querySelector('[type=submit]');button.disabled=true;try{await api('/api/theme-alerts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({theme:$('#theme-alert-name').value,contact:$('#theme-alert-contact').value})});$('#theme-alert-message').textContent='Contato salvo. Avisaremos quando o material estiver disponível.'}catch(error){$('#theme-alert-message').textContent=error.message}finally{button.disabled=false}};
-$('#checkout-button').onclick=async()=>{const button=$('#checkout-button');button.disabled=true;try{if(!currentUser){location.assign('/account?retorno=checkout');return}const result=await api('/api/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({productIds:cart})});location.assign(result.url)}catch(error){if(error.status===401){location.assign('/account?retorno=checkout');return}$('#cart-message').textContent=error.message;button.disabled=false}};
+$('#apply-coupon').onclick=async()=>{const code=$('#cart-coupon').value.trim().toUpperCase(),status=$('#coupon-status');if(!code){appliedCouponCode='';showCart();return}try{const result=await api('/api/coupons/validate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({productIds:cart,code})});appliedCouponCode=code;$('#cart-total').textContent='Total com desconto: '+money(result.total);status.textContent='Cupom aplicado. Você economiza '+money(result.discount)+'.'}catch(error){appliedCouponCode='';status.textContent=error.message}};
+$('#checkout-button').onclick=async()=>{const button=$('#checkout-button');button.disabled=true;try{if(!currentUser){location.assign('/account?retorno=checkout');return}const result=await api('/api/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({productIds:cart,couponCode:appliedCouponCode})});location.assign(result.url)}catch(error){if(error.status===401){location.assign('/account?retorno=checkout');return}$('#cart-message').textContent=error.message;button.disabled=false}};
 const iconPaths={
   book:'<path d="M12 7v14"/><path d="M3 18V5a2 2 0 0 1 2-2h3a4 4 0 0 1 4 4 4 4 0 0 1 4-4h3a2 2 0 0 1 2 2v13a1 1 0 0 1-1 1h-4a4 4 0 0 0-4 2 4 4 0 0 0-4-2H4a1 1 0 0 1-1-1Z"/>',
   calendar:'<path d="M8 2v4"/><path d="M16 2v4"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18"/>',
