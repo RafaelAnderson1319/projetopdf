@@ -827,10 +827,19 @@ body, .hero-copy p { color: var(--grafite); }
 .brand-logo img, .footer-logo img {object-fit:contain}
 .brand-picture{display:block}.brand-logo .brand-picture{width:100%;height:100%}@media(max-width:700px){.site-header .brand-logo{width:88px;height:88px}.footer-logo .brand-picture{max-width:136px}}
 
-.hero, body > footer {
+/* Textura de marca aplicada às superfícies públicas do site. */
+.site-header, .hero, main > .section, body > footer {
   background-color:#fff4ec;
   background-image:linear-gradient(rgb(255 244 236 / 88%),rgb(255 244 236 / 88%)),url("/textura_educativa.png?v=atelie");
   background-repeat:repeat;
   background-size:auto, 640px auto;
 }
-@media(max-width:700px){.hero, body > footer{background-size:auto, 420px auto}}
+.hero-facts, #como-funciona {
+  background-color:#651424;
+  background-image:linear-gradient(rgb(101 20 36 / 91%),rgb(101 20 36 / 91%)),url("/textura_educativa.png?v=atelie");
+  background-repeat:repeat;
+  background-size:auto, 640px auto;
+}
+@media(max-width:700px){
+  .site-header, .hero, main > .section, body > footer, .hero-facts, #como-funciona {background-size:auto, 420px auto}
+}
