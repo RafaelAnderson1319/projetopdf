@@ -699,43 +699,43 @@ body, .hero-copy p { color: var(--grafite); }
 .material .material-actions > button {align-self:stretch;height:100%;width:100%}
 
 /* Cartões da grade de atividades */
-#material-grid {
+:is(#material-grid, #calendar-products) {
   width:100%; max-width:1200px; margin-inline:auto;
   display:grid; grid-template-columns:minmax(0,1fr);
   grid-auto-rows:1fr; gap:24px; align-items:stretch;
 }
 @media(min-width:600px) {
-  #material-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  :is(#material-grid, #calendar-products) {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(min-width:1024px) {
-  #material-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+  :is(#material-grid, #calendar-products) {grid-template-columns:repeat(3,minmax(0,1fr))}
 }
-#material-grid .material {
+:is(#material-grid, #calendar-products) .material {
   grid-column:auto; display:flex; flex-direction:column; min-width:0; padding:0;
   overflow:hidden; border:1px solid #e4dedf; border-radius:12px; background:#fff;
   text-align:left; transition:box-shadow .18s ease;
 }
-#material-grid .material:hover {box-shadow:0 5px 18px rgb(65 25 35 / 10%)}
-#material-grid .material-cover {
+:is(#material-grid, #calendar-products) .material:hover {box-shadow:0 5px 18px rgb(65 25 35 / 10%)}
+:is(#material-grid, #calendar-products) .material-cover {
   display:block; flex:none; box-sizing:border-box; width:100%; height:auto; aspect-ratio:4/5;
   margin:0; padding:20px; border:0; border-radius:0; box-shadow:none; background:#faf8f6;
 }
-#material-grid .material-cover img {display:block; width:100%; height:100%; object-fit:contain; box-shadow:none}
-#material-grid .product-body {display:flex; flex:1; flex-direction:column; align-items:stretch; gap:8px; padding:20px}
-#material-grid .product-stage,#material-grid .product-format {color:#625c5e; font:500 13px/1.4 var(--font-body)}
-#material-grid .product-stage {font-size:12px; letter-spacing:.055em; text-transform:uppercase}
-#material-grid .product-stage:empty {display:none}
-#material-grid h3 {
+:is(#material-grid, #calendar-products) .material-cover img {display:block; width:100%; height:100%; object-fit:contain; box-shadow:none}
+:is(#material-grid, #calendar-products) .product-body {display:flex; flex:1; flex-direction:column; align-items:stretch; gap:8px; padding:20px}
+:is(#material-grid, #calendar-products) .product-stage,:is(#material-grid, #calendar-products) .product-format {color:#625c5e; font:500 13px/1.4 var(--font-body)}
+:is(#material-grid, #calendar-products) .product-stage {font-size:12px; letter-spacing:.055em; text-transform:uppercase}
+:is(#material-grid, #calendar-products) .product-stage:empty {display:none}
+:is(#material-grid, #calendar-products) h3 {
   margin:0; padding:0; border:0; min-height:2.5em; overflow:hidden; overflow-wrap:anywhere;
   display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2;
   color:#651424; font:600 20px/1.25 var(--font-display);
 }
-#material-grid .product-footer {display:flex; flex-direction:column; margin-top:auto; padding-top:10px}
-#material-grid .product-price {margin-bottom:12px; color:#651424; font:700 26px/1.2 var(--font-body)}
-#material-grid .product-buy,#material-grid .product-preview {width:100%; margin:0; border:0; cursor:pointer; font:700 15px/1.2 var(--font-body)}
-#material-grid .product-buy {height:48px; border-radius:8px; background:var(--color-5); color:#fff}
-#material-grid .product-preview {min-height:44px; text-align:center; background:transparent; color:var(--color-5); text-decoration:underline; text-underline-offset:3px}
-#material-grid .product-buy:hover {background:var(--grafite)}
-#material-grid .product-preview:hover {background:var(--color-2)}
-#material-grid button:focus-visible {outline:3px solid var(--color-5); outline-offset:-4px}
-#material-grid .product-buy:focus-visible {outline-color:#fff}
+:is(#material-grid, #calendar-products) .product-footer {display:flex; flex-direction:column; margin-top:auto; padding-top:10px}
+:is(#material-grid, #calendar-products) .product-price {margin-bottom:12px; color:#651424; font:700 26px/1.2 var(--font-body)}
+:is(#material-grid, #calendar-products) .product-buy,:is(#material-grid, #calendar-products) .product-preview {width:100%; margin:0; border:0; cursor:pointer; font:700 15px/1.2 var(--font-body)}
+:is(#material-grid, #calendar-products) .product-buy {height:48px; border-radius:8px; background:var(--color-5); color:#fff}
+:is(#material-grid, #calendar-products) .product-preview {min-height:44px; text-align:center; background:transparent; color:var(--color-5); text-decoration:underline; text-underline-offset:3px}
+:is(#material-grid, #calendar-products) .product-buy:hover {background:var(--grafite)}
+:is(#material-grid, #calendar-products) .product-preview:hover {background:var(--color-2)}
+:is(#material-grid, #calendar-products) button:focus-visible {outline:3px solid var(--color-5); outline-offset:-4px}
+:is(#material-grid, #calendar-products) .product-buy:focus-visible {outline-color:#fff}
