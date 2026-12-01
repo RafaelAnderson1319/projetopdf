@@ -739,3 +739,4 @@ body, .hero-copy p { color: var(--grafite); }
 :is(#material-grid, #calendar-products, #daily-products) .product-preview:hover {background:var(--color-2)}
 :is(#material-grid, #calendar-products, #daily-products) button:focus-visible {outline:3px solid var(--color-5); outline-offset:-4px}
 :is(#material-grid, #calendar-products, #daily-products) .product-buy:focus-visible {outline-color:#fff}
+.seasonal-section .section-heading > h2:only-child {grid-column:1 / -1}
