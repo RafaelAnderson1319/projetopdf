@@ -34,7 +34,7 @@ function render(){
  $('#calendar-products').hidden=!calendars.length;
 }
 function renderCards(grid,list){
-grid.innerHTML=list.map(p=>`<article class="material"><button class="material-cover" type="button" data-preview="${safe(p.id)}" aria-label="Ver capa e prévia de ${safe(p.title)}">${p.previewUrls?.[0]?`<img src="${safe(p.previewUrls[0])}" alt="Capa de ${safe(p.title)}" loading="lazy">`:`<span class="cover-fallback">${safe(p.title)}</span>`}</button><div class="product-body">
+grid.innerHTML=list.map(p=>`<article class="material"><button class="material-cover" type="button" data-preview="${safe(p.id)}" aria-label="Ver capa e prévia de ${safe(p.title)}">${(p.coverUrl||p.previewUrls?.[0])?`<img src="${safe(p.coverUrl||p.previewUrls[0])}" alt="Capa de ${safe(p.title)}" loading="lazy">`:`<span class="cover-fallback">${safe(p.title)}</span>`}</button><div class="product-body">
    <span class="product-stage">${[p.level,p.grade].filter(Boolean).map(safe).join(' · ')}</span>
    <h3>${safe(p.title)}</h3>
    <span class="product-format">${p.pageCount>0?safe(p.pageCount)+(Number(p.pageCount)===1?' página · ':' páginas · '):''}PDF</span>

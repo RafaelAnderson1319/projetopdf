@@ -44,7 +44,13 @@ function renderView(){
  }else if(tabIndex===1){
  const q=$('#search-product').value.toLowerCase(),c=$('#category').value,key=$('#sort').value,dir=$('#direction').value==='asc'?1:-1;
  const rows=d.products.filter(p=>p.title.toLowerCase().includes(q)&&(!c||p.subject===c)).sort((a,b)=>dir*(typeof a[key]==='string'?a[key].localeCompare(b[key],'pt-BR'):Number(a[key])-Number(b[key])));
- node.innerHTML=box('Catálogo',table(['Título','Categoria','Preço','Vendas','Receita','Status','Ações'],rows.map(p=>[safe(p.title),safe(p.subject)||'Sem categoria',money(p.price),p.sales,money(p.revenue),p.active?'Publicado':'Oculto','<button data-edit="'+safe(p.id)+'">Editar</button> <a target="_blank" rel="noopener" href="/api/admin/products/'+encodeURIComponent(p.id)+'/file">Abrir PDF</a> '+(p.active?'<button data-hide="'+safe(p.id)+'">Ocultar</button>':'')])));
+ node.innerHTML=box('Catálogo',rows.length?'<div class="catalog-list">'+rows.map(p=>`<article class="catalog-row">
+   <div class="catalog-identity">${p.coverUrl?`<img src="${safe(p.coverUrl)}" alt="" loading="lazy">`:'<span class="catalog-placeholder">PDF</span>'}
+     <div><h3>${safe(p.title)}</h3><small>${safe(p.subject)||'Sem categoria'}</small></div></div>
+   <div class="catalog-values"><strong>${money(p.price)}</strong><small>${p.sales} vendas · ${money(p.revenue)} em receita</small></div>
+   <span class="catalog-state">${p.active?'Publicado':'Oculto'}</span>
+   <div class="catalog-actions"><button data-edit="${safe(p.id)}">Editar</button><a target="_blank" rel="noopener" href="/api/admin/products/${encodeURIComponent(p.id)}/file">Abrir PDF</a>${p.active?`<button data-hide="${safe(p.id)}">Ocultar</button>`:''}</div>
+ </article>`).join('')+'</div>':empty('Nenhum produto encontrado.'));
  }else if(tabIndex===2){
  const orders=filteredOrders(),pages=Math.max(1,Math.ceil(orders.length/20));node.innerHTML=box('Pedidos do período',ordersTable(orders.slice((page-1)*20,page*20))+(orders.length?'<div class="controls"><button id="prev">Anterior</button> Página '+page+' de '+pages+' <button id="next">Próxima</button></div>':''));
  if($('#prev')){$('#prev').disabled=page===1;$('#next').disabled=page===pages;$('#prev').onclick=()=>{page--;renderView()};$('#next').onclick=()=>{page++;renderView()}}
@@ -65,8 +71,8 @@ document.addEventListener('click',async e=>{
  if(b.id==='menu')b.setAttribute('aria-expanded',String(document.querySelector('aside').classList.toggle('open')));
  if(b.dataset.order){const o=reportData.orders.find(o=>o.id===b.dataset.order);detail('Detalhes do pedido','<p>'+safe(o.id)+'</p><p>'+safe(o.email)+' · '+dateText(o.created)+'</p><p>'+safe(o.status)+' · '+money(o.total)+'</p>'+table(['PDF','Preço no pedido'],o.items.map(i=>[safe(i.title),Number.isSafeInteger(i.price)?money(i.price):'Preço não registrado'])))}
  if(b.dataset.hide&&confirm('Ocultar este PDF da loja?')){await api('/api/admin/products/'+b.dataset.hide,{method:'DELETE'});await loadDashboard()}
- if(b.dataset.edit){const p=reportData.products.find(p=>p.id===b.dataset.edit);detail('Editar produto','<form id="edit-form"><label>Título<input name="title" maxlength="100" required value="'+safe(p.title)+'"></label><label>Categoria<input name="subject" maxlength="60" value="'+safe(p.subject)+'"></label><label>Preço (R$)<input name="price" type="number" min="0" max="100000" step="0.01" required value="'+p.price/100+'"></label><button class="primary">Salvar</button><p role="status"></p></form>');
- $('#edit-form').onsubmit=async ev=>{ev.preventDefault();const form=ev.target,v=Object.fromEntries(new FormData(form));try{await api('/api/admin/products/'+p.id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({...v,price:Math.round(Number(v.price)*100)})});$('#detail').close();await loadDashboard()}catch(err){form.querySelector('p').textContent=err.message}}}
+ if(b.dataset.edit){const p=reportData.products.find(p=>p.id===b.dataset.edit);detail('Editar produto','<form id="edit-form"><label>Título<input name="title" maxlength="100" required value="'+safe(p.title)+'"></label><label>Categoria<input name="subject" maxlength="60" value="'+safe(p.subject)+'"></label><label>Preço (R$)<input name="price" type="number" min="0" max="100000" step="0.01" required value="'+p.price/100+'"></label><label>Imagem de capa (opcional)<input name="cover" type="file" accept="image/jpeg,image/png,image/webp"></label><button class="primary">Salvar</button><p role="status"></p></form>');
+ $('#edit-form').onsubmit=async ev=>{ev.preventDefault();const form=ev.target,v=Object.fromEntries(new FormData(form));try{const cover=await prepareCover(form.elements.cover.files[0]);delete v.cover;await api('/api/admin/products/'+p.id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({...v,price:Math.round(Number(v.price)*100)})});if(cover)await uploadCover(p.id,cover);$('#detail').close();await loadDashboard()}catch(err){form.querySelector('p').textContent=err.message}}}
  }catch(err){$('#status').textContent=err.message}
 });
 document.addEventListener('DOMContentLoaded',()=>{

@@ -5,7 +5,7 @@ const {Readable} = require('node:stream');
 // to the browser. Local development without Supabase still uses server.cjs.
 module.exports = function createCloudStore(options) {
   const {base, secret, authKey, send, body, json, cookies, sessionCookie,
-    publicProduct, renderPdfPreviews, storePreview, stripeSession, stripeStatus, stripeSessionByPaymentIntent, ensureStripeProduct,
+    publicProduct, renderPdfPreviews, storePreview, saveCover, stripeSession, stripeStatus, stripeSessionByPaymentIntent, ensureStripeProduct,
     verifiedWebhook, stripeReady, webhookReady, adminPassword, safeEqual, publicBase} = options;
   const headers = {apikey: secret, Authorization: `Bearer ${secret}`};
   const error = (message, status = 502) => Object.assign(new Error(message), {status});
@@ -82,7 +82,7 @@ module.exports = function createCloudStore(options) {
   function product(row) {
     return {id: row.id, title: row.titulo, description: row.descricao, price: row.preco_centavos,
       level: row.nivel, subject: row.tema, grade: row.ano, active: row.ativo,
-      created: Date.parse(row.created_at), previewUrls: row.preview_urls, pageCount: row.page_count, pdfPath: row.pdf_path, stripePriceId:row.stripe_price_id};
+      coverUrl: row.capa_url, created: Date.parse(row.created_at), previewUrls: row.preview_urls, pageCount: row.page_count, pdfPath: row.pdf_path, stripePriceId:row.stripe_price_id};
   }
   async function products(filter = '') {return (await rest(`products?select=*&order=created_at.desc${filter}`)).map(product);}
   function order(row) {
@@ -188,6 +188,15 @@ module.exports = function createCloudStore(options) {
       if(ensureStripeProduct)Object.assign(row,await ensureStripeProduct({id,title:row.titulo,description:row.descricao,price},fromDrive?meta.driveId:null));
       const saved = await rest('products', {method: 'POST', data: row, prefer: 'return=representation'});
       send(res, 201, publicProduct(product(saved[0]))); return true;
+    }
+    const coverRoute=route.match(/^\/api\/admin\/products\/([a-f0-9-]+)\/cover$/);
+    if(coverRoute && method==='PUT'){
+      await requireAdmin(req);
+      const id=coverRoute[1];
+      if(!(await products('&id=eq.'+id)).length) throw error('Produto não encontrado.',404);
+      const coverUrl=await saveCover(req,id);
+      await rest('products?id=eq.'+id,{method:'PATCH',data:{capa_url:coverUrl}});
+      send(res,200,{coverUrl});return true;
     }
     const adminProduct = route.match(/^\/api\/admin\/products\/([a-f0-9-]+)(\/file)?$/);
     if (adminProduct && (method === 'DELETE' || method === 'GET' && adminProduct[2])) {

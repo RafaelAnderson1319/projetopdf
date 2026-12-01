@@ -24,7 +24,7 @@ function report(catalog,orders,params){
   return {placed,paid,metrics:[revenue,paid.length,paid.length?revenue/paid.length:0,paid.reduce((n,o)=>n+o.items.length,0),new Set(paid.map(o=>o.userId||o.email).filter(Boolean)).size,placed.length?100*placed.filter(o=>o.status==='pago').length/placed.length:0]};
  }
  const now=summary(start,end),previous=summary(shift(start,-days),shift(start,-1));
- const products=catalog.map(p=>({id:p.id,title:p.title,subject:p.subject||'',price:p.price,active:p.active!==false,sales:0,revenue:0}));
+ const products=catalog.map(p=>({id:p.id,coverUrl:p.coverUrl||p.previewUrls?.[0]||null,title:p.title,subject:p.subject||'',price:p.price,active:p.active!==false,sales:0,revenue:0}));
  const byId=new Map(products.map(p=>[p.id,p])),clients=new Map(),categories=new Map(),series=new Map();
  let missing=false;
  for(const o of now.paid){
