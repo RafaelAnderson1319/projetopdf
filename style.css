@@ -740,3 +740,43 @@ body, .hero-copy p { color: var(--grafite); }
 :is(#material-grid, #calendar-products, #daily-products) button:focus-visible {outline:3px solid var(--color-5); outline-offset:-4px}
 :is(#material-grid, #calendar-products, #daily-products) .product-buy:focus-visible {outline-color:#fff}
 .seasonal-section .section-heading > h2:only-child {grid-column:1 / -1}
+
+/* Cabeçalho em uma linha, com navegação rolável em telas estreitas. */
+#inicio.site-header {grid-template-columns:minmax(125px,1fr) minmax(0,auto) minmax(170px,1fr);gap:10px;padding-inline:clamp(10px,2vw,32px)}
+#inicio .brand-logo {grid-column:1;grid-row:1}
+#inicio .home-menu {grid-column:2;grid-row:1;display:flex;flex-wrap:nowrap;justify-content:center;gap:clamp(0px,.45vw,8px);min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;border:0;padding:0}
+#inicio .home-menu::-webkit-scrollbar {display:none}
+#inicio .home-menu a {flex:0 0 auto;min-height:42px;padding-inline:clamp(5px,.75vw,13px);white-space:nowrap;font-size:clamp(.68rem,.82vw,.9rem)}
+#inicio .header-actions {grid-column:3;grid-row:1;justify-self:end}
+@media(max-width:700px){#inicio.site-header{grid-template-columns:minmax(92px,auto) minmax(0,1fr) auto;min-height:70px;flex-wrap:nowrap;padding-inline:8px;gap:4px}#inicio .brand-logo{width:112px;height:52px}#inicio .home-menu{grid-column:2;grid-row:1;justify-content:flex-start}#inicio .home-menu a{min-height:40px;padding-inline:7px;font-size:.72rem}#inicio .header-actions{grid-column:3;grid-row:1;gap:4px}#inicio .account-chip{padding-inline:6px;font-size:.65rem}#inicio .header-add{gap:4px;padding-inline:6px;font-size:.64rem}}
+@media(max-width:380px){#inicio .brand-logo{width:90px}#inicio .home-menu a{padding-inline:5px;font-size:.66rem}#inicio .account-chip{font-size:0}#inicio .account-chip:first-letter{font-size:.65rem}}
+/* Painel público para envio de ideias. */
+.suggestion-board {background:#f2efdf}
+.suggestion-layout {display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,.85fr);gap:40px;align-items:center}
+.suggestion-intro h2 {margin:8px 0;color:var(--color-5)}
+.suggestion-intro p {max-width:520px;color:var(--grafite);line-height:1.65}
+.suggestion-form {display:grid;gap:10px;padding:22px;border:1px solid var(--color-3);border-radius:12px;background:var(--paper)}
+.suggestion-form label {font-weight:700;color:var(--grafite)}
+.suggestion-form textarea {width:100%;resize:vertical;padding:12px;border:1px solid var(--pedra);border-radius:7px;background:white;color:var(--grafite);font:inherit}
+.suggestion-form-footer {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.suggestion-form-footer small {color:var(--oliva)}
+.suggestion-form [role=status] {min-height:1.2em;margin:0;color:var(--color-5)}
+.suggestion-inbox {display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.suggestion-inbox article {padding:16px;border:1px solid #d9dccb;border-radius:9px;background:#fbf6e4}
+.suggestion-inbox time {font-size:12px;color:#707c67}
+.suggestion-inbox p {margin:8px 0 0;color:#33442f;line-height:1.5;overflow-wrap:anywhere}
+@media(max-width:700px){.suggestion-layout{grid-template-columns:1fr;gap:18px}.suggestion-form{padding:16px}}
+
+/* Navegação ampliada para leitura mais confortável. */
+#inicio .home-menu {gap:clamp(2px,.65vw,10px)}
+#inicio .home-menu a {font-size:clamp(.82rem,.96vw,1.02rem);padding-inline:clamp(7px,.9vw,15px);font-weight:800}
+@media(max-width:700px){#inicio .home-menu a{font-size:.82rem;padding-inline:8px}}
+@media(max-width:380px){#inicio .home-menu a{font-size:.76rem;padding-inline:7px}}
+
+/* Contraste reforçado nos filtros do catálogo. */
+#acervo .filter-field {color:#33442f;font-size:.88rem;font-weight:800}
+#acervo .search-field,#acervo .filter-field select {border:2px solid #707c67;background:#fff;color:#243321}
+#acervo .search-field svg {stroke:#33442f}
+#acervo .search-field input {font-size:1rem;font-weight:600}
+#acervo .search-field input::placeholder {color:#4b5547;opacity:1}
+#acervo .search-field:focus-within,#acervo .filter-field select:focus-visible {outline:3px solid #4f6b3a;outline-offset:2px}

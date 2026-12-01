@@ -48,7 +48,7 @@ const assets={
   '/assets/pequenos-brincantes-celular.mp4':'assets/pequenos-brincantes-celular.mp4',
   '/assets/pequenos-brincantes-celular.webm':'assets/pequenos-brincantes-celular.webm',
   '/assets/pequenos-brincantes-computador.webm':'assets/pequenos-brincantes-computador.webm',
-  '/assets/app.js':'assets/app.js','/assets/account.js':'assets/account.js','/assets/dashboard.js':'assets/dashboard.js','/assets/hero-atividade-foto.jpg':'assets/hero-atividade-foto.jpg',
+  '/assets/categories.js':'assets/categories.js','/assets/app.js':'assets/app.js','/assets/account.js':'assets/account.js','/assets/dashboard.js':'assets/dashboard.js','/assets/hero-atividade-foto.jpg':'assets/hero-atividade-foto.jpg',
   '/assets/twemoji/1f9e9.svg':'assets/twemoji/1f9e9.svg','/assets/twemoji/270f.svg':'assets/twemoji/270f.svg',
   '/assets/twemoji/1f52c.svg':'assets/twemoji/1f52c.svg','/assets/twemoji/1f393.svg':'assets/twemoji/1f393.svg',
   '/assets/twemoji/1f4d6.svg':'assets/twemoji/1f4d6.svg','/assets/twemoji/1f392.svg':'assets/twemoji/1f392.svg'
@@ -250,11 +250,22 @@ async function handleRequest(req,res){try{
   const previewFile=route.match(/^\/api\/previews\/([a-f0-9-]+)\/([1-4])\.webp$/);if(previewFile&&method==='GET'){const product=products().find(item=>item.id===previewFile[1]);if(!product)return send(res,404,{error:'Prévia não encontrada'});const file=path.join(PREVIEW_DIR,previewFile[1],`${previewFile[2]}.webp`);if(!fs.existsSync(file))return send(res,404,{error:'Prévia não encontrada'});res.writeHead(200,{'Content-Type':'image/webp','Cache-Control':'public, max-age=86400','X-Content-Type-Options':'nosniff'});return fs.createReadStream(file).pipe(res)}
   const freeProduct=route.match(/^\/api\/products\/([a-f0-9-]+)\/download$/);if(freeProduct&&method==='GET'){const product=products().find(item=>item.id===freeProduct[1]&&item.active!==false);if(!product)return send(res,404,{error:'Material não encontrado'});if(Number(product.price)!==0)return send(res,403,{error:'Este material precisa ser comprado'});const file=path.join(PDF_DIR,product.id+'.pdf');if(!fs.existsSync(file))return send(res,404,{error:'Arquivo indisponível'});res.writeHead(200,{'Content-Type':'application/pdf','Content-Disposition':`attachment; filename="${product.id}.pdf"`,'X-Content-Type-Options':'nosniff'});return fs.createReadStream(file).pipe(res)}
   const archiveMatch=route.match(/^\/api\/admin\/products\/([a-f0-9-]+)$/);if(archiveMatch&&method==='DELETE'){if(!requireAdmin(req,res))return;const list=products(),product=list.find(item=>item.id===archiveMatch[1]);if(!product)return send(res,404,{error:'Produto não encontrado'});try{await archiveRemoteMaterial(product.id)}catch(error){console.error(error);return send(res,502,{error:'Não foi possível atualizar o catálogo do Supabase.'})}product.active=false;writeJson(PRODUCTS,list);return send(res,200,{ok:true})}
+  if(route==='/api/suggestions' && method==='POST'){
+    const message=String(json(await body(req,2048)).message||'').trim();
+    if(message.length<3||message.length>160)return send(res,400,{error:'Escreva entre 3 e 160 caracteres.'});
+    const file=path.join(DATA,'suggestions.json');
+    writeJson(file,[{message,created_at:new Date().toISOString()},...readJson(file,[])]);
+    return send(res,201,{ok:true});
+  }
+  if(route==='/api/admin/suggestions' && method==='GET'){
+    if(!requireAdmin(req,res))return;
+    return send(res,200,readJson(path.join(DATA,'suggestions.json'),[]));
+  }
   if(route==='/api/theme-alerts'&&method==='POST'){
     const input=json(await body(req,4096)),theme=String(input.theme||'').trim(),contact=String(input.contact||'').trim();
     const email=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)&&contact.length<=160;
     const phone=/^[+\d().\s-]+$/.test(contact)&&contact.replace(/\D/g,'').length>=10&&contact.replace(/\D/g,'').length<=15;
-    if(theme.length<2||theme.length>80)return send(res,400,{error:'Tema inválido'});
+    if(theme==='__customer_suggestion_v1__'||theme.length<2||theme.length>80)return send(res,400,{error:'Tema inválido'});
     if(!email&&!phone)return send(res,400,{error:'Informe um e-mail válido ou um número de WhatsApp com DDD'});
     if(!supabaseUrl||!supabaseServiceRoleKey)return send(res,503,{error:'Os avisos ainda não estão configurados. Tente novamente mais tarde.'});
     let endpoint;try{endpoint=new URL('/rest/v1/theme_alerts',supabaseUrl)}catch{return send(res,503,{error:'Os avisos ainda não estão configurados.'})}

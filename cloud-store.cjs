@@ -156,6 +156,17 @@ module.exports = function createCloudStore(options) {
       const user = await currentUser(req); send(res, 200, {authenticated: !!user, user}); return true;
     }
     if (route === '/api/account/logout' && method === 'POST') {send(res, 200, {ok: true}, {'Set-Cookie': await endSession(req)}); return true;}
+    if(route==='/api/suggestions' && method==='POST'){
+      const message=String(json(await body(req,2048)).message||'').trim();
+      if(message.length<3||message.length>160)throw error('Escreva entre 3 e 160 caracteres.',400);
+      await rest('theme_alerts',{method:'POST',data:{theme:'__customer_suggestion_v1__',contact:message}});
+      send(res,201,{ok:true});return true;
+    }
+    if(route==='/api/admin/suggestions' && method==='GET'){
+      await requireAdmin(req);
+      const rows=await rest('theme_alerts?theme=eq.__customer_suggestion_v1__&select=message:contact,created_at&order=created_at.desc');
+      send(res,200,rows);return true;
+    }
     if (route === '/api/products' && method === 'GET') {send(res, 200, (await products('&ativo=eq.true')).map(publicProduct)); return true;}
     if (route === '/api/admin/session' && method === 'GET') {send(res, 200, {authenticated: !!await isAdmin(req), signedIn: !!await currentUser(req), stripeReady, webhookReady}); return true;}
     if (route === '/api/admin/login' && method === 'POST') throw error('Entre com a conta Google autorizada.', 405);

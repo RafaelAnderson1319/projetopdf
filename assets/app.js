@@ -26,7 +26,7 @@ function render(){
  $('#empty-state h3').textContent=panelsOnly?'Nenhum painel interativo encontrado':'Este espaço está esperando as próximas atividades';
  $('#empty-state-message').textContent=panelsOnly?'Você pode pedir um aviso para quando houver novidades neste acervo.':'Não encontramos materiais com esses filtros. Quer receber um aviso quando houver novidades?';
  const query=normalizeTheme($('#search').value),subject=$('#filter-subject').value;
- const list=products.filter(p=>(!panelsOnly||[p.subject,p.title].some(value=>/\b(painel interativo|paineis interativos)\b/.test(normalizeTheme(value))))&&(!subject||productMatchesTheme(p,subject))&&(!query||normalizeTheme([p.title,p.subject,p.description,p.grade].join(' ')).includes(query)));
+ const list=products.filter(p=>(!panelsOnly||storeCategory(p)==='Painéis')&&(!subject||storeCategory(p)===subject)&&(!query||normalizeTheme([p.title,p.subject,p.description,p.grade].join(' ')).includes(query)));
  $('#material-count').textContent=`${list.length} ${list.length===1?'material':'materiais'}`;$('#empty-state').hidden=list.length>0;
  renderCards($('#material-grid'),list);
  const calendars=products.filter(isCalendar);
@@ -113,9 +113,8 @@ function productMatchesTheme(product,theme){
  return alternatives?alternatives.some(group=>group.every(word=>available.has(word))):wanted.every(word=>available.has(word));
 }
 function hasThemeProducts(theme){return products.some(product=>productMatchesTheme(product,theme))}
-function updateSubjects(){const select=$('#filter-subject'),value=select.value,suggested=seasonThemes(seasonalMonth,seasonalYear()).map(theme=>theme.name),subjects=[...new Set([...products.map(p=>p.subject),...suggested])].filter(Boolean).sort((a,b)=>a.localeCompare(b,'pt-BR'));select.innerHTML='<option value="">Todos os temas</option>'+subjects.map(s=>`<option value="${safe(s)}">${safe(s)}</option>`).join('');if(subjects.includes(value))select.value=value}
 function isCalendar(p){
- return /\bcalendarios?\b/.test(normalizeTheme([p.subject,p.title].join(' ')));
+ return storeCategory(p)==='Calendários';
 }
 const storeDate=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'});
 let suggestionDate='';
@@ -135,12 +134,12 @@ function showPreviewModalPage(){const image=$('#preview-modal-image'),empty=$('#
 function movePreviewPage(delta){if(previewModalPages.length<2)return;previewModalIndex=(previewModalIndex+delta+previewModalPages.length)%previewModalPages.length;showPreviewModalPage()}
 $('#preview-previous').onclick=()=>movePreviewPage(-1);$('#preview-next').onclick=()=>movePreviewPage(1);$('#close-preview').onclick=()=>$('#preview-dialog').close();$('#preview-stage').addEventListener('touchstart',event=>{touchStartX=event.changedTouches[0].screenX},{passive:true});$('#preview-stage').addEventListener('touchend',event=>{if(touchStartX===null)return;const delta=event.changedTouches[0].screenX-touchStartX;if(Math.abs(delta)>40)movePreviewPage(delta<0?1:-1);touchStartX=null},{passive:true});
 let catalogRefreshInFlight=false;
-async function refreshCatalogIfChanged(){if(suggestionDate!==storeDate.format(new Date()))renderSuggestions();if(catalogRefreshInFlight)return;catalogRefreshInFlight=true;try{const latest=await api('/api/products');if(JSON.stringify(latest)!==JSON.stringify(products)){products=latest;updateSubjects();render();renderSuggestions()}}catch{}finally{catalogRefreshInFlight=false}}
+async function refreshCatalogIfChanged(){if(suggestionDate!==storeDate.format(new Date()))renderSuggestions();if(catalogRefreshInFlight)return;catalogRefreshInFlight=true;try{const latest=await api('/api/products');if(JSON.stringify(latest)!==JSON.stringify(products)){products=latest;render();renderSuggestions()}}catch{}finally{catalogRefreshInFlight=false}}
 window.addEventListener('focus',refreshCatalogIfChanged);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshCatalogIfChanged()});
 setInterval(()=>{if(!document.hidden)refreshCatalogIfChanged()},30000);
 observeFadeTargets(document.querySelectorAll('.section-heading,.about-copy,.creator-photo,.testimonial-list blockquote,.faq-list details'));
-Promise.all([api('/api/products'),api('/api/config')]).then(([catalog,config])=>{products=catalog;stripeReady=config.stripeReady;currentUser=config.user;cart=cart.filter(id=>products.some(p=>p.id===id));saveCart();$('#account-link').textContent=currentUser?'Minha biblioteca':'Entrar';updateSubjects();render();renderSuggestions();const params=new URLSearchParams(location.search);if(params.get('material'))openProductPreview(params.get('material'));if(params.get('abrirCarrinho')==='1')showCart()}).catch(error=>{$('#empty-state-message').textContent='Não foi possível carregar os materiais. Atualize a página para tentar novamente.';console.error(error)});
+Promise.all([api('/api/products'),api('/api/config')]).then(([catalog,config])=>{products=catalog;stripeReady=config.stripeReady;currentUser=config.user;cart=cart.filter(id=>products.some(p=>p.id===id));saveCart();$('#account-link').textContent=currentUser?'Minha biblioteca':'Entrar';render();renderSuggestions();const params=new URLSearchParams(location.search);if(params.get('material'))openProductPreview(params.get('material'));if(params.get('abrirCarrinho')==='1')showCart()}).catch(error=>{$('#empty-state-message').textContent='Não foi possível carregar os materiais. Atualize a página para tentar novamente.';console.error(error)});
 
 
 
@@ -183,3 +182,10 @@ if (new URLSearchParams(location.search).get('previa') === 'telefone') {
   preview.style.cssText = 'display:block;width:min(390px,100%);height:min(844px,100dvh);margin:auto;border:0';
   document.body.replaceChildren(preview);
 }
+$('#suggestion-form').onsubmit=async event=>{
+ event.preventDefault();
+ const form=event.currentTarget,button=form.querySelector('button'),status=form.querySelector('p');
+ button.disabled=true;
+ try{await api('/api/suggestions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:$('#suggestion-text').value.trim()})});form.reset();status.textContent='Sua sugestão chegou à equipe. Obrigado!'}
+ catch(error){status.textContent=error.message}finally{button.disabled=false}
+};
