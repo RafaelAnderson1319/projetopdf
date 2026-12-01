@@ -755,8 +755,15 @@ body, .hero-copy p { color: var(--grafite); }
 #inicio .home-menu::-webkit-scrollbar {display:none}
 #inicio .home-menu a {flex:0 0 auto;min-height:42px;padding-inline:clamp(5px,.75vw,13px);white-space:nowrap;font-size:clamp(.68rem,.82vw,.9rem)}
 #inicio .header-actions {grid-column:3;grid-row:1;justify-self:end}
-@media(max-width:700px){#inicio.site-header{grid-template-columns:minmax(92px,auto) minmax(0,1fr) auto;min-height:70px;flex-wrap:nowrap;padding-inline:8px;gap:4px}#inicio .brand-logo{width:112px;height:52px}#inicio .home-menu{grid-column:2;grid-row:1;justify-content:flex-start}#inicio .home-menu a{min-height:40px;padding-inline:7px;font-size:.72rem}#inicio .header-actions{grid-column:3;grid-row:1;gap:4px}#inicio .account-chip{padding-inline:6px;font-size:.65rem}#inicio .header-add{gap:4px;padding-inline:6px;font-size:.64rem}}
-@media(max-width:380px){#inicio .brand-logo{width:90px}#inicio .home-menu a{padding-inline:5px;font-size:.66rem}#inicio .account-chip{font-size:0}#inicio .account-chip:first-letter{font-size:.65rem}}
+@media(max-width:700px){
+  #inicio.site-header{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;gap:8px 12px;min-height:0;padding:10px 12px}
+  #inicio .brand-logo{grid-column:1;grid-row:1;width:112px;height:52px}
+  #inicio .header-actions{grid-column:2;grid-row:1;display:flex;gap:6px;justify-self:end}
+  #inicio .account-chip,#inicio .header-add{min-height:40px;padding-inline:10px;font-size:.78rem}
+  #inicio .home-menu{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:100%;overflow:visible;padding:4px 0 0;border-top:1px solid var(--color-3)}
+  #inicio .home-menu a{display:flex;align-items:center;justify-content:center;min-height:42px;padding:5px 4px;white-space:normal;text-align:center;font-size:.84rem;line-height:1.2}
+}
+@media(max-width:380px){#inicio .brand-logo{width:96px}#inicio .account-chip,#inicio .header-add{padding-inline:7px;font-size:.72rem}#inicio .home-menu{grid-template-columns:repeat(2,minmax(0,1fr))}#inicio .home-menu a{font-size:.82rem}}
 /* Painel público para envio de ideias. */
 .suggestion-board {background:#f2efdf}
 .suggestion-layout {display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,.85fr);gap:40px;align-items:center}
@@ -783,8 +790,8 @@ body, .hero-copy p { color: var(--grafite); }
 /* Navegação ampliada para leitura mais confortável. */
 #inicio .home-menu {gap:clamp(2px,.65vw,10px)}
 #inicio .home-menu a {font-size:clamp(.82rem,.96vw,1.02rem);padding-inline:clamp(7px,.9vw,15px);font-weight:800}
-@media(max-width:700px){#inicio .home-menu a{font-size:.82rem;padding-inline:8px}}
-@media(max-width:380px){#inicio .home-menu a{font-size:.76rem;padding-inline:7px}}
+@media(max-width:700px){#inicio .home-menu a{font-size:.84rem;padding-inline:4px}}
+@media(max-width:380px){#inicio .home-menu a{font-size:.82rem;padding-inline:4px}}
 
 /* Contraste reforçado nos filtros do catálogo. */
 #acervo .filter-field {color:#33442f;font-size:.88rem;font-weight:800}
