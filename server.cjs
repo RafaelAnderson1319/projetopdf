@@ -26,6 +26,7 @@ const writeJson=(file,value)=>{const tmp=file+'.tmp';fs.writeFileSync(tmp,JSON.s
 if(!fs.existsSync(ADMIN_FILE)){const password=crypto.randomBytes(12).toString('base64url');writeJson(ADMIN_FILE,{password});if(!process.env.VERCEL)console.log('Senha inicial do administrador:',password)}
 
 const adminPassword=process.env.WONDERLEARN_ADMIN_PASSWORD||readJson(ADMIN_FILE,{}).password;
+const adminEmail=normalizeEmail(process.env.WONDERLEARN_ADMIN_EMAIL||'faelanderson03@gmail.com');
 const adminSessions=new Set();
 const userSessions=new Map();
 const stripeKey=process.env.STRIPE_SECRET_KEY||'';
@@ -207,6 +208,15 @@ async function handleRequest(req,res){try{
     if(!user){const salt=crypto.randomBytes(16).toString('hex'),randomPassword=crypto.randomBytes(32).toString('base64url');user={id:crypto.randomUUID(),name:String(profile.user_metadata?.full_name||profile.user_metadata?.name||email.split('@')[0]).trim().slice(0,80),email,salt,passwordHash:passwordHash(randomPassword,salt),authProvider:'google',created:Date.now()};list.push(user);writeJson(USERS,list)}
     return send(res,200,{user:publicUser(user)},{'Set-Cookie':startUserSession(req,user)});
   }
+  if(route==='/api/admin/google'&&method==='POST'){
+    if(!supabaseUrl||!supabaseAuthApiKey)return send(res,503,{error:'Login Google ainda não configurado.'});
+    const token=String(req.headers.authorization||'').replace(/^Bearer\s+/i,'');if(token.length<20||token.length>8192)return send(res,401,{error:'Sessão Google inválida'});
+    let response;try{response=await fetch(`${supabaseUrl.replace(/\/$/,'')}/auth/v1/user`,{headers:{apikey:supabaseAuthApiKey,Authorization:`Bearer ${token}`}})}catch{return send(res,502,{error:'Não foi possível validar sua conta Google.'})}
+    if(!response.ok)return send(res,401,{error:'Não foi possível validar sua conta Google'});
+    const profile=await response.json(),email=normalizeEmail(profile.email||''),googleIdentity=Array.isArray(profile.identities)&&profile.identities.some(identity=>identity.provider==='google');
+    if(email!==adminEmail||!googleIdentity||!(profile.email_confirmed_at||profile.confirmed_at))return send(res,403,{error:'Use a conta Google autorizada para administrar a loja.'});
+    const tokenId=crypto.randomBytes(32).toString('hex');adminSessions.add(tokenId);return send(res,200,{ok:true},{'Set-Cookie':sessionCookie(req,'wonder_admin',tokenId)});
+  }
   if(route==='/api/admin/report'&&method==='GET'){
     if(!requireAdmin(req,res))return;
     try{return send(res,200,require('./admin-report.cjs')(products(),orders(),url.searchParams))}catch(e){return send(res,400,{error:e.message})}
@@ -307,7 +317,7 @@ async function handleRequest(req,res){try{
   }
 
   if(route==='/api/admin/session'&&method==='GET')return send(res,200,{authenticated:adminAuthenticated(req),localLogin:true,stripeReady:!!stripeKey,webhookReady:!!webhookSecret});
-  if(route==='/api/admin/login'&&method==='POST'){const data=json(await body(req));if(!safeEqual(data.password||'',adminPassword))return send(res,401,{error:'Senha incorreta'});const token=crypto.randomBytes(32).toString('hex');adminSessions.add(token);return send(res,200,{ok:true},{'Set-Cookie':sessionCookie(req,'wonder_admin',token)})}
+  if(route==='/api/admin/login'&&method==='POST'){const data=json(await body(req));if(normalizeEmail(data.email)!==adminEmail||!safeEqual(data.password||'',adminPassword))return send(res,401,{error:'E-mail ou senha incorretos'});const token=crypto.randomBytes(32).toString('hex');adminSessions.add(token);return send(res,200,{ok:true},{'Set-Cookie':sessionCookie(req,'wonder_admin',token)})}
   if(route==='/api/admin/logout'&&method==='POST'){adminSessions.delete(cookies(req).wonder_admin);return send(res,200,{ok:true},{'Set-Cookie':sessionCookie(req,'wonder_admin','',0)})}
   if(route==='/api/admin/products'&&method==='GET'){if(!requireAdmin(req,res))return;return send(res,200,products().map(publicProduct))}
   if(route==='/api/admin/products'&&method==='POST'){if(!requireAdmin(req,res))return;const meta=json(Buffer.from(decodeURIComponent(String(req.headers['x-product-meta']||'%7B%7D'))));const price=Math.round(Number(meta.price)*100);if(!meta.title||!meta.level||!meta.subject||!Number.isSafeInteger(price)||price<100||price>10000000)return send(res,400,{error:'Preencha os dados e informe um preço válido'});if(req.headers['content-type']!=='application/pdf')return send(res,400,{error:'Envie um arquivo PDF'});const file=await body(req,30*1024*1024);if(file.subarray(0,5).toString()!=='%PDF-')return send(res,400,{error:'Arquivo PDF inválido'});const id=crypto.randomUUID();fs.writeFileSync(path.join(PDF_DIR,id+'.pdf'),file);const product={id,title:String(meta.title).slice(0,100),level:String(meta.level).slice(0,60),subject:String(meta.subject||meta.title).slice(0,60),grade:String(meta.grade||'').slice(0,40),description:String(meta.description||'').slice(0,300),price,created:Date.now(),active:true};const list=products();list.unshift(product);writeJson(PRODUCTS,list);return send(res,201,publicProduct(product))}

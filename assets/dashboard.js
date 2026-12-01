@@ -2,7 +2,14 @@ const $=selector=>document.querySelector(selector);
 const money=value=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(value/100);
 const safe=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function api(url,options={}){const response=await fetch(url,options),data=await response.json();if(!response.ok)throw new Error(data.error||'Erro no servidor');return data}
-async function session(){const state=await api('/api/admin/session');$('#login-panel').hidden=state.authenticated;$('#dashboard').hidden=!state.authenticated;$('#logout').hidden=!state.authenticated;$('#local-login').hidden=!state.localLogin;$('#google-admin-login').hidden=!!state.localLogin;if(state.authenticated)await loadDashboard();else if(state.signedIn){$('#login-status').textContent='Esta conta não tem permissão para administrar a loja. Saia para usar outra conta.';$('#logout').hidden=false}}
+const googleAdminLogin=$('#google-admin-login');
+googleAdminLogin?.addEventListener('click',event=>{
+ if(googleAdminLogin.getAttribute('aria-disabled')==='true'){event.preventDefault();return}
+ googleAdminLogin.setAttribute('aria-disabled','true');googleAdminLogin.tabIndex=-1;googleAdminLogin.classList.add('is-loading');
+ googleAdminLogin.querySelector('.google-login-label').textContent='Conectando...';
+ googleAdminLogin.querySelector('.google-login-spinner').hidden=false;
+});
+async function session(){const state=await api('/api/admin/session');$('#login-panel').hidden=state.authenticated;$('#dashboard').hidden=!state.authenticated;$('#logout').hidden=!state.authenticated;$('#local-login').hidden=false;$('#google-admin-login').hidden=false;$('.login-divider').hidden=false;if(state.authenticated)await loadDashboard();else if(state.signedIn){$('#login-status').textContent='Esta conta não tem permissão para administrar a loja. Saia para usar outra conta.';$('#logout').hidden=false}}
 $('#logout').onclick=async()=>{await api('/api/admin/logout',{method:'POST'});await session()};
 function titleFromFilename(name){return String(name).replace(/\.pdf$/i,'').replace(/\s*[–—-]\s*\d{1,2}\s+[A-Za-zÀ-ÿ]+\s+\d{4}.*$/,'').replace(/[_]+/g,' ').trim().slice(0,100)}
 const fileInput=$('#product-file');fileInput.onchange=()=>{const file=fileInput.files[0];$('#selected-file').textContent=file?.name||'Escolher PDF';if(file)$('#product-form [name="title"]').value=titleFromFilename(file.name)};
@@ -29,13 +36,13 @@ async function initializeDashboard(){
   const token=hash.get('access_token'),failure=hash.get('error_description')||hash.get('error');
   if(token||failure)history.replaceState(null,'',location.pathname);
   if(failure)throw new Error(failure.replaceAll('+',' '));
-  if(token)await api('/api/account/google',{method:'POST',headers:{Authorization:'Bearer '+token}});
+  if(token){const state=await api('/api/admin/session');await api(state.localLogin?'/api/admin/google':'/api/account/google',{method:'POST',headers:{Authorization:'Bearer '+token}})}
   await session();
 }
 initializeDashboard().catch(error=>{$('#login-status').textContent=error.message});
 
 
-$('#local-login').onsubmit=async e=>{e.preventDefault();try{await api('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:e.target.password.value})});e.target.reset();await session()}catch(err){$('#login-status').textContent=err.message}};
+$('#local-login').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,button=form.querySelector('button[type="submit"]'),label=button.querySelector('span'),spinner=button.querySelector('.admin-form-spinner');$('#login-status').textContent='';button.disabled=true;label.textContent='Verificando...';spinner.hidden=false;try{const state=await api('/api/admin/session'),endpoint=state.localLogin?'/api/admin/login':'/api/account/login';await api(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:form.email.value,password:form.password.value})});form.reset();await session()}catch(err){$('#login-status').textContent=err.message}finally{button.disabled=false;label.textContent='Entrar no painel';spinner.hidden=true}};
 
 async function prepareCover(file){
   if(!file)return null;

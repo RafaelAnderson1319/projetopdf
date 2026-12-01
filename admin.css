@@ -4,6 +4,69 @@
 
 aside button:focus-visible,aside a:focus-visible{outline-color:#FFF4EC}
 
+/* Tela de acesso do Ateliê Brincante */
+body:has(#login-panel:not([hidden])) {
+  min-height:100vh;
+  min-height:100svh;
+  display:grid;
+  place-items:center;
+  padding:24px;
+  background-color:#FFF4EC;
+  background-image:linear-gradient(rgb(255 244 236 / 94%),rgb(255 244 236 / 94%)),url('/textura_educativa.png?v=atelie');
+  background-repeat:repeat;
+  background-size:auto,720px auto;
+  font-family:'DM Sans',Arial,sans-serif;
+}
+body:has(#login-panel:not([hidden])) #login-panel.login {
+  width:min(420px,100%);
+  max-width:420px;
+  margin:0;
+  padding:34px 34px 24px;
+  border:1px solid #FFC4A3;
+  border-radius:20px;
+  background:#FFFFFF;
+  box-shadow:0 16px 44px rgb(101 20 36 / 9%);
+}
+.login-brand {width:min(255px,100%);height:88px;display:grid;place-items:center;margin:0 auto 20px}
+.login-brand img {display:block;width:100%;height:100%;object-fit:contain}
+.login h1 {margin:0;text-align:center;color:#651424;font:600 clamp(27px,7vw,32px)/1.12 'Fraunces',Georgia,serif;letter-spacing:-.025em}
+.login-subtitle {margin:10px 0 22px;text-align:center;color:rgb(101 20 36 / 70%);font-size:15px}
+.google-login-button {position:relative;min-height:48px;width:100%;display:flex;align-items:center;justify-content:center;gap:12px;padding:10px 16px;border:1px solid #651424;border-radius:9px;background:#FFFFFF;color:#651424;font-size:15px;font-weight:700;text-decoration:none;transition:background-color .18s ease,color .18s ease,border-color .18s ease,box-shadow .18s ease}
+.google-login-button:hover,.google-login-button:focus-visible {border-color:#651424;background:#651424;color:#FFFFFF}
+.google-login-button:focus-visible {outline:3px solid #FF5825;outline-offset:3px;box-shadow:0 0 0 2px #FFFFFF}
+.google-login-button[aria-disabled="true"] {pointer-events:none;opacity:.78}
+.google-mark {width:20px;height:20px;flex:0 0 20px}
+.google-login-button:hover .google-mark,.google-login-button:focus-visible .google-mark {filter:grayscale(1) brightness(0) invert(1)}
+.google-login-spinner {width:19px;height:19px;flex:0 0 19px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:admin-login-spin .72s linear infinite}
+.google-login-spinner[hidden] {display:none}
+.google-login-button.is-loading {cursor:wait}
+.login-status:empty {display:none}
+.login-status:not(:empty) {margin:0 0 16px;padding:11px 13px;border:1px solid #FFD1C5;border-radius:8px;background:#FFE9E3;color:#651424;font-size:13px;line-height:1.45}
+.login #local-login {display:grid;gap:8px;margin:0;text-align:left}
+.login #local-login label {margin-top:2px;color:#651424;font-size:13px;font-weight:700}
+.login #local-login input {width:100%;min-height:46px;border:1px solid #D9BDB5;border-radius:8px;background:#FFFFFF;padding:11px 13px;color:#651424}
+.login #local-login input:focus-visible {outline:3px solid #FF5825;outline-offset:2px;border-color:#651424}
+.login #local-login .primary {display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;margin-top:8px;border-radius:8px;background:#FF5825;color:#340A13;font-weight:700}
+.login #local-login .primary:disabled {cursor:wait;opacity:.75}
+.admin-form-spinner {width:18px;height:18px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:admin-login-spin .72s linear infinite}
+.admin-form-spinner[hidden] {display:none}
+.login-divider {display:flex;align-items:center;gap:12px;margin:18px 0;color:rgb(101 20 36 / 60%);font-size:12px}
+.login-divider::before,.login-divider::after {content:"";height:1px;flex:1;background:#EBD8CF}
+.login-footnote {display:flex;align-items:center;justify-content:center;gap:7px;margin:22px 0 0;color:rgb(101 20 36 / 72%);font-size:12px}
+.login-footnote svg {width:15px;height:15px;flex:0 0 15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+@keyframes admin-login-spin {to{transform:rotate(360deg)}}
+@media(max-width:520px) {
+  body:has(#login-panel:not([hidden])) {padding:16px;background-size:auto,540px auto}
+  body:has(#login-panel:not([hidden])) #login-panel.login {padding:28px 22px 21px;border-radius:18px}
+  .login-brand {height:76px;width:min(232px,100%);margin-bottom:17px}
+  .login-subtitle {margin-bottom:19px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .google-login-button {transition:none}
+  .google-login-spinner {animation-duration:1.6s}
+  .admin-form-spinner {animation-duration:1.6s}
+}
+
 .catalog-list {display:grid}
 .catalog-row {display:grid;grid-template-columns:minmax(220px,1fr) minmax(130px,.45fr) auto auto;align-items:center;gap:18px;padding:16px 0;border-bottom:1px solid #FFC4A3}
 .catalog-row:last-child {border-bottom:0}
