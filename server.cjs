@@ -85,7 +85,7 @@ async function publicCatalog(){
 function products(){return readJson(PRODUCTS,[])}
 function orders(){return readJson(ORDERS,[])}
 function users(){return readJson(USERS,[])}
-function origin(req){return process.env.PUBLIC_BASE_URL||`http://${req.headers.host||'localhost:3000'}`}
+function origin(req){const host=(req.headers.host||'').split(':')[0].toLowerCase();if(host==='oateliebrincante.vercel.app')return'https://oateliebrincante.vercel.app';return process.env.PUBLIC_BASE_URL||`http://${req.headers.host||'localhost:3000'}`}
 function passwordHash(password,salt){return crypto.scryptSync(password,salt,64).toString('hex')}
 function normalizeEmail(value){return String(value||'').trim().toLowerCase()}
 function validEmail(value){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)&&value.length<=160}

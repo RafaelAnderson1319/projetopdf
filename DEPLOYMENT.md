@@ -11,7 +11,7 @@ Em Settings → Environment Variables do projeto pequenosbrincantes, configure:
 | SUPABASE_URL | https://vfivcxxxuelexpkintiq.supabase.co |
 | SUPABASE_PUBLISHABLE_KEY | sb_publishable_Jb3jpTc_7ctuCX018_emjA_mp0qhceE |
 | SUPABASE_SECRET_KEY | Chave secreta em Supabase → Project Settings → API Keys |
-| PUBLIC_BASE_URL | https://pequenosbrincantes.vercel.app |
+| PUBLIC_BASE_URL | https://oateliebrincante.vercel.app |
 | WONDERLEARN_ADMIN_PASSWORD (somente desenvolvimento local) | Senha forte para o painel |
 | STRIPE_SECRET_KEY | Chave secreta de teste da Stripe durante a validação |
 | STRIPE_WEBHOOK_SECRET | Segredo de assinatura do webhook, iniciado por whsec_ |
@@ -22,7 +22,7 @@ A chave legada service_role também é aceita em SUPABASE_SERVICE_ROLE_KEY, no l
 
 Em Authentication → URL Configuration, configure Site URL e Redirect URLs com:
 
-https://pequenosbrincantes.vercel.app/account
+https://oateliebrincante.vercel.app/account
 
 Mantenha o provedor e-mail habilitado. Se a confirmação estiver ativa, o cliente deve confirmar o e-mail antes do login. Configure SMTP próprio para enviar e-mails a clientes em produção.
 
@@ -34,7 +34,7 @@ Para desenvolvimento, adicione http://localhost:3000/account às URLs permitidas
 
 ## Stripe e publicação
 
-Cadastre na Stripe um webhook para https://pequenosbrincantes.vercel.app/api/stripe/webhook com os eventos checkout.session.completed, checkout.session.async_payment_succeeded e charge.refunded. Use o segredo do mesmo ambiente das chaves. Quando a Stripe confirmar o reembolso integral, o pedido será cancelado, o PDF sairá da biblioteca do comprador e os downloads serão bloqueados. Reembolsos parciais mantêm o acesso.
+Cadastre na Stripe um webhook para https://oateliebrincante.vercel.app/api/stripe/webhook com os eventos checkout.session.completed, checkout.session.async_payment_succeeded e charge.refunded. Use o segredo do mesmo ambiente das chaves. Quando a Stripe confirmar o reembolso integral, o pedido será cancelado, o PDF sairá da biblioteca do comprador e os downloads serão bloqueados. Reembolsos parciais mantêm o acesso.
 
 Publique o código atualizado depois de salvar as variáveis. Deployments antigos não recebem as novas variáveis automaticamente.
 
