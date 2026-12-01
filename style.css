@@ -710,6 +710,11 @@ body, .hero-copy p { color: var(--grafite); }
 @media(min-width:1024px) {
   :is(#material-grid, #calendar-products, #daily-products) {grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+@media(min-width:1500px) {
+  :is(#material-grid, #calendar-products, #daily-products) {grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+  :is(#material-grid, #calendar-products, #daily-products) .material-cover {padding:14px}
+  :is(#material-grid, #calendar-products, #daily-products) .product-body {padding:16px}
+}
 :is(#material-grid, #calendar-products, #daily-products) .material {
   grid-column:auto; display:flex; flex-direction:column; min-width:0; padding:0;
   overflow:hidden; border:1px solid #e4dedf; border-radius:12px; background:#fff;
