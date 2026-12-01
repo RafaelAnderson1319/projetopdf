@@ -113,16 +113,27 @@ async function ensureStripeProduct(material,sourceId){
   if(!stripeKey)return {};
   const id=sourceId?`pb_drive_${sourceId}`:`pb_store_${material.id}`;
   const headers={Authorization:`Bearer ${stripeKey}`};
-  let response=await fetch(`https://api.stripe.com/v1/products/${encodeURIComponent(id)}`,{headers});
+  const requestError=message=>Object.assign(new Error(message),{status:502});
+  const stripeFetch=async(...args)=>{try{return await fetch(...args)}catch{throw requestError('Não foi possível conectar à Stripe agora. Tente importar novamente em instantes.')}};
+  let response=await stripeFetch(`https://api.stripe.com/v1/products/${encodeURIComponent(id)}`,{headers});
   let product=await response.json();
   if(response.status===404){
-    const params=new URLSearchParams({id,name:material.title,description:material.description,'default_price_data[currency]':'brl','default_price_data[unit_amount]':String(material.price)});
-    response=await fetch('https://api.stripe.com/v1/products',{method:'POST',headers:{...headers,'Content-Type':'application/x-www-form-urlencoded','Idempotency-Key':`catalog-${id}-${material.price}`},body:params});product=await response.json();
+    const params=new URLSearchParams({id,name:material.title,description:material.description||'Atividade em PDF','default_price_data[currency]':'brl','default_price_data[unit_amount]':String(material.price)});
+    response=await stripeFetch('https://api.stripe.com/v1/products',{method:'POST',headers:{...headers,'Content-Type':'application/x-www-form-urlencoded','Idempotency-Key':`catalog-${id}-${material.price}`},body:params});product=await response.json();
   }
-  if(!response.ok||!product.active||!product.default_price)throw new Error('Não foi possível cadastrar o produto na Stripe.');
-  const priceResponse=await fetch(`https://api.stripe.com/v1/prices/${encodeURIComponent(product.default_price)}`,{headers}),price=await priceResponse.json();
-  if(!priceResponse.ok||!price.active||price.currency!=='brl'||price.unit_amount!==material.price||price.type!=='one_time')throw new Error('O preço da Stripe não corresponde ao preço do PDF.');
-  return {stripe_product_id:product.id,stripe_price_id:price.id};
+  if(!response.ok||!product.active)throw requestError('Não foi possível cadastrar o produto na Stripe. Confira a configuração de pagamento.');
+  let price=product.default_price?await (async()=>{const result=await stripeFetch(`https://api.stripe.com/v1/prices/${encodeURIComponent(product.default_price)}`,{headers});return{ok:result.ok,value:await result.json()}})():{ok:false,value:null};
+  if(!price.ok||!price.value.active||price.value.currency!=='brl'||price.value.unit_amount!==material.price||price.value.type!=='one_time'){
+    const params=new URLSearchParams({product:product.id,currency:'brl',unit_amount:String(material.price)});
+    const created=await stripeFetch('https://api.stripe.com/v1/prices',{method:'POST',headers:{...headers,'Content-Type':'application/x-www-form-urlencoded','Idempotency-Key':`catalog-price-${id}-${material.price}`},body:params});
+    const nextPrice=await created.json();
+    if(!created.ok||!nextPrice.active||nextPrice.currency!=='brl'||nextPrice.unit_amount!==material.price||nextPrice.type!=='one_time')throw requestError('Não foi possível configurar o preço do produto na Stripe. Confira a conta e tente novamente.');
+    const updated=await stripeFetch(`https://api.stripe.com/v1/products/${encodeURIComponent(product.id)}`,{method:'POST',headers:{...headers,'Content-Type':'application/x-www-form-urlencoded','Idempotency-Key':`catalog-default-price-${id}-${material.price}`},body:new URLSearchParams({default_price:nextPrice.id})});
+    const updatedProduct=await updated.json();
+    if(!updated.ok||updatedProduct.default_price!==nextPrice.id)throw requestError('A Stripe não confirmou o preço padrão do produto. Tente importar novamente.');
+    price={ok:true,value:nextPrice};
+  }
+  return {stripe_product_id:product.id,stripe_price_id:price.value.id};
 }
 function verifiedWebhook(raw,header){if(!webhookSecret||!header)return false;const parts=Object.fromEntries(header.split(',').map(part=>part.split('=')));const timestamp=Number(parts.t);if(!timestamp||Math.abs(Date.now()/1000-timestamp)>300)return false;const expected=crypto.createHmac('sha256',webhookSecret).update(`${parts.t}.${raw.toString('utf8')}`).digest('hex');return safeEqual(expected,parts.v1||'')}
 function markPaid(orderId,session){const list=orders(),order=list.find(item=>item.id===orderId);if(!order||order.session!==session.id||session.payment_status!=='paid')return false;if(order.status!=='pago'){order.status='pago';order.paidAt=Date.now();writeJson(ORDERS,list)}return true}

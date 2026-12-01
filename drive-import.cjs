@@ -6,7 +6,9 @@ module.exports = async function downloadDrivePdf(id) {
   const allowed = new Set(['drive.google.com','drive.usercontent.google.com','drive.googleusercontent.com']);
   for (let count=0;count<6;count++) {
     if(url.protocol!=='https:' || !allowed.has(url.hostname) || url.username || url.password || (url.port && url.port!=='443')) throw Object.assign(new Error('O Google Drive retornou um endereço não permitido.'), {status:400});
-    const response = await fetch(url, {redirect:'manual',signal:AbortSignal.timeout(45000)});
+    let response;
+    try {response = await fetch(url, {redirect:'manual',signal:AbortSignal.timeout(45000)});}
+    catch {throw Object.assign(new Error('Não foi possível conectar ao Google Drive. Confira se o arquivo está compartilhado para leitura e tente novamente.'),{status:502});}
     if ([301,302,303,307,308].includes(response.status)) {
       const location=response.headers.get('location');await response.body?.cancel();
       if(!location)break;url=new URL(location,url);continue;
