@@ -56,6 +56,9 @@ const factsToggle=$('#hero-facts-toggle');factsToggle.onclick=()=>{const paused=
 $('#clear-filters').onclick=()=>{$('#search').value='';$('#filter-subject').value='';render()};
 
 $('#cart-button').onclick=showCart;$('#close-cart').onclick=()=>$('#cart-dialog').close();
+const mobileMenuToggle=$('#mobile-menu-toggle'),mainNavigation=$('#main-navigation');
+mobileMenuToggle.onclick=()=>{const isOpen=mobileMenuToggle.getAttribute('aria-expanded')==='true';mobileMenuToggle.setAttribute('aria-expanded',String(!isOpen));mainNavigation.classList.toggle('is-open',!isOpen)};
+mainNavigation.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{mobileMenuToggle.setAttribute('aria-expanded','false');mainNavigation.classList.remove('is-open')}));
 $('#empty-alert-link').onclick=event=>{event.preventDefault();openThemeAlert(panelsOnly?'Painéis interativos':'novos materiais')};
 $('#footer-alert-link').onclick=event=>{event.preventDefault();openThemeAlert('novos materiais')};
 $('#close-theme-alert').onclick=()=>$('#theme-alert-dialog').close();
