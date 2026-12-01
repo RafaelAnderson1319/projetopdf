@@ -66,6 +66,26 @@
 
 .account-shell,.auth-tabs button.active,.google-button,.order-card{box-shadow:none}
 
+/* Destaque e hierarquia para as ações de acesso e criação de conta. */
+.auth-tabs{gap:8px;margin-bottom:30px}
+.auth-tabs button{min-height:48px;padding:11px 14px;border:1px solid var(--color-3);border-radius:7px;background:var(--color-2);color:#33442f;font-size:.98rem;font-weight:800;transition:background .18s ease,color .18s ease,box-shadow .18s ease}
+.auth-tabs button:hover{border-color:var(--color-5);background:#e5e9d8}
+.auth-tabs button.active{border-color:var(--color-5);border-bottom:3px solid var(--color-5);background:var(--color-5);color:var(--paper);box-shadow:0 3px 9px rgb(40 55 32 / 18%)}
+.auth-tabs button.active:hover{background:#425c30}
+.auth-form>div h2{font-size:clamp(1.8rem,3vw,2.15rem);font-weight:700}
+.auth-form label{font-size:.88rem;font-weight:800}
+.auth-form input{height:50px;border-width:1.5px;border-radius:7px;font-size:.96rem}
+.auth-form input:focus-visible{border-color:var(--color-5);outline:3px solid rgb(79 107 58 / 20%);outline-offset:1px}
+.auth-form .button{min-height:52px;margin-top:7px;border-radius:7px;background:var(--color-5);color:var(--paper);font-size:1rem;font-weight:800;box-shadow:0 3px 8px rgb(40 55 32 / 18%);transition:transform .16s ease,background .16s ease,box-shadow .16s ease}
+.auth-form .button:hover{transform:translateY(-1px);background:#425c30;box-shadow:0 5px 12px rgb(40 55 32 / 22%)}
+.auth-social{margin-top:20px}
+.auth-social>span{font-size:.82rem;font-weight:700}
+.google-button{min-height:52px;border:1.5px solid #829174;border-radius:7px;background:var(--paper);font-size:.95rem;font-weight:800;transition:background .16s ease,border-color .16s ease,box-shadow .16s ease}
+.google-button:hover{border-color:var(--color-5);background:#fffdf7;box-shadow:0 3px 9px rgb(40 55 32 / 12%)}
+.google-button svg{flex:none}
+.account-page :is(.auth-tabs button,.auth-form button,.google-button):focus-visible{outline:3px solid #d49a23;outline-offset:3px}
+@media(max-width:560px){.auth-tabs{gap:6px;margin-bottom:24px}.auth-tabs button{min-height:50px;padding-inline:8px;font-size:.94rem}.auth-form .button,.google-button{min-height:50px}}
+
 /* Paleta verde compartilhada */
 :root{--color-1:#FBF6E4;--color-2:#EEECDC;--color-3:#D9DCCB;--color-4:#7FA35A;--color-5:#4F6B3A;--burgundy:var(--color-5);--white:var(--color-1);--orange:var(--color-5);--ink:var(--color-5);--tint:var(--color-2);--line:var(--color-3);--paper:var(--color-1);--sheet:var(--color-1);--brand:var(--color-5);--brand-dark:var(--color-5);--cta:var(--color-5);--muted:var(--color-5);--hairline:var(--color-3);--accent:var(--color-5);--accent-deep:var(--color-5);--blue:var(--color-5);--deep:var(--color-5);--teal:var(--color-5);--mint:var(--color-2);--yellow:var(--color-5);--cream:var(--color-1)}
 body,.account-page,.admin-main{background:var(--color-1);color:var(--color-5)}
