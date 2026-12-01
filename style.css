@@ -548,7 +548,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .empty-state{background:var(--tint)}
 
 /* Paleta verde solicitada */
-:root{--color-1:#FBF6E4;--color-2:#EEECDC;--color-3:#D9DCCB;--color-4:#7FA35A;--color-5:#4F6B3A;--burgundy:var(--color-5);--white:var(--color-1);--orange:var(--color-5);--ink:var(--color-5);--tint:var(--color-2);--line:var(--color-3);--paper:var(--color-1);--sheet:var(--color-1);--brand:var(--color-5);--brand-dark:var(--color-5);--cta:var(--color-5);--muted:var(--color-5);--hairline:var(--color-3);--accent:var(--color-5);--accent-deep:var(--color-5);--blue:var(--color-5);--deep:var(--color-5);--teal:var(--color-5);--mint:var(--color-2);--yellow:var(--color-5);--cream:var(--color-1)}
+:root{--color-1:#FFF4EC;--color-2:#FFF4EC;--color-3:#FFC4A3;--color-4:#651424;--color-5:#651424;--burgundy:var(--color-5);--white:var(--color-1);--orange:var(--color-5);--ink:var(--color-5);--tint:var(--color-2);--line:var(--color-3);--paper:var(--color-1);--sheet:var(--color-1);--brand:var(--color-5);--brand-dark:var(--color-5);--cta:var(--color-5);--muted:var(--color-5);--hairline:var(--color-3);--accent:var(--color-5);--accent-deep:var(--color-5);--blue:var(--color-5);--deep:var(--color-5);--teal:var(--color-5);--mint:var(--color-2);--yellow:var(--color-5);--cream:var(--color-1)}
 body,.site-header,.hero,#etapas,#como-funciona,.section-mint,.about,.testimonials,#faq,footer{background:var(--color-1);color:var(--color-5)}
 #como-funciona,.about,.footer-meta{background:var(--color-5);color:var(--color-1)}
 #como-funciona h2,#como-funciona p,#como-funciona .eyebrow,#como-funciona .steps-flow,#como-funciona .steps-flow b,.footer-meta h2,.footer-meta p,.footer-meta a{color:var(--color-1)}
@@ -613,12 +613,12 @@ html,body{max-width:100%;overflow-x:clip}
 
 /* Manual Ateliê de papel, páginas 6 a 8. */
 :root {
-  --grafite: #33442F;
-  --coral: #F28B6B;
-  --rosa: #E8579A;
-  --mostarda: #F4B223;
-  --oliva: #707C67;
-  --pedra: #B1B8A5;
+  --grafite: #651424;
+  --coral: #FF5825;
+  --rosa: #651424;
+  --mostarda: #FF5825;
+  --oliva: #651424;
+  --pedra: #FFC4A3;
 }
 body, .hero-copy p { color: var(--grafite); }
 .material-actions button.material-add, #checkout-button, .preview-action.button-buy {
@@ -717,13 +717,13 @@ body, .hero-copy p { color: var(--grafite); }
 }
 :is(#material-grid, #calendar-products, #daily-products) .material {
   grid-column:auto; display:flex; flex-direction:column; min-width:0; padding:0;
-  overflow:hidden; border:1px solid #e4dedf; border-radius:12px; background:#fff;
+  overflow:hidden; border:1px solid #FFC4A3; border-radius:12px; background:#fff;
   text-align:left; transition:box-shadow .18s ease;
 }
 :is(#material-grid, #calendar-products, #daily-products) .material:hover {box-shadow:0 5px 18px rgb(65 25 35 / 10%)}
 :is(#material-grid, #calendar-products, #daily-products) .material-cover {
   display:block; flex:none; box-sizing:border-box; width:100%; height:auto; aspect-ratio:4/5;
-  margin:0; padding:20px; border:0; border-radius:0; box-shadow:none; background:#faf8f6;
+  margin:0; padding:20px; border:0; border-radius:0; box-shadow:none; background:#FFF4EC;
 }
 :is(#material-grid, #calendar-products, #daily-products) .material-cover img {display:block; width:100%; height:100%; object-fit:contain; box-shadow:none}
 :is(#material-grid, #calendar-products, #daily-products) .product-body {display:flex; flex:1; flex-direction:column; align-items:stretch; gap:8px; padding:20px}
@@ -788,9 +788,9 @@ body, .hero-copy p { color: var(--grafite); }
 .suggestion-form-footer small {color:var(--oliva)}
 .suggestion-form [role=status] {min-height:1.2em;margin:0;color:var(--color-5)}
 .suggestion-inbox {display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
-.suggestion-inbox article {padding:16px;border:1px solid #d9dccb;border-radius:9px;background:#fbf6e4}
-.suggestion-inbox time {font-size:12px;color:#707c67}
-.suggestion-inbox p {margin:8px 0 0;color:#33442f;line-height:1.5;overflow-wrap:anywhere}
+.suggestion-inbox article {padding:16px;border:1px solid #FFC4A3;border-radius:9px;background:#FFF4EC}
+.suggestion-inbox time {font-size:12px;color:#651424}
+.suggestion-inbox p {margin:8px 0 0;color:#651424;line-height:1.5;overflow-wrap:anywhere}
 .coupon-box {display:grid;gap:8px;margin:18px 0;padding:14px;border:1px solid var(--color-3);border-radius:8px;background:#fbf8ee}
 .coupon-box label {font-weight:700;color:var(--grafite)}
 .coupon-box>div {display:flex;gap:8px}
@@ -806,9 +806,31 @@ body, .hero-copy p { color: var(--grafite); }
 @media(max-width:380px){#inicio .home-menu a{font-size:.82rem;padding-inline:4px}}
 
 /* Contraste reforçado nos filtros do catálogo. */
-#acervo .filter-field {color:#33442f;font-size:.88rem;font-weight:800}
-#acervo .search-field,#acervo .filter-field select {border:2px solid #707c67;background:#fff;color:#243321}
-#acervo .search-field svg {stroke:#33442f}
+#acervo .filter-field {color:#651424;font-size:.88rem;font-weight:800}
+#acervo .search-field,#acervo .filter-field select {border:2px solid #651424;background:#fff;color:#340A13}
+#acervo .search-field svg {stroke:#651424}
 #acervo .search-field input {font-size:1rem;font-weight:600}
-#acervo .search-field input::placeholder {color:#4b5547;opacity:1}
-#acervo .search-field:focus-within,#acervo .filter-field select:focus-visible {outline:3px solid #4f6b3a;outline-offset:2px}
+#acervo .search-field input::placeholder {color:#651424;opacity:1}
+#acervo .search-field:focus-within,#acervo .filter-field select:focus-visible {outline:3px solid #651424;outline-offset:2px}
+/* Paleta Pequenos Brincantes */
+:root {--white:#FFFFFF;--sheet:#FFFFFF;--paper:#FFF4EC;--orange:#FF5825;--cta:#FF5825;--tint:#FFF4EC}
+.site-header,.material,.search-field,.filter-field select,dialog {background:#FFFFFF}
+.hero-facts,#como-funciona {background:#651424;color:#FFFFFF}
+.hero-facts .facts-toggle {background:#FFF4EC;color:#651424}
+#material-grid .product-buy,.button-buy,#checkout-button,.hero-actions .hero-text-link {
+ background:#FF5825;color:#340A13;border-color:#FF5825
+}
+.hero-actions .hero-text-link {padding:10px 16px;border-radius:6px}
+#material-grid .product-buy:hover,#checkout-button:hover {background:#FFC4A3;color:#651424}
+#material-grid .product-buy:focus-visible {outline-color:#651424}
+#material-grid .product-preview:hover {background:#FFF4EC}
+.brand-logo img, .footer-logo img {object-fit:contain}
+.brand-picture{display:block}.brand-logo .brand-picture{width:100%;height:100%}@media(max-width:700px){.site-header .brand-logo{width:88px;height:88px}.footer-logo .brand-picture{max-width:136px}}
+
+.hero, body > footer {
+  background-color:#fff4ec;
+  background-image:linear-gradient(rgb(255 244 236 / 88%),rgb(255 244 236 / 88%)),url("/textura_educativa.png?v=atelie");
+  background-repeat:repeat;
+  background-size:auto, 640px auto;
+}
+@media(max-width:700px){.hero, body > footer{background-size:auto, 420px auto}}

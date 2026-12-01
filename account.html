@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#3F6F63">
+  <meta name="theme-color" content="#651424">
   <title>Minha biblioteca | Pequenos Brincantes</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,10 +12,10 @@
   <link rel="stylesheet" href="account.css">
 </head>
 <body class="account-page">
-  <header class="site-header account-header"><a class="brand brand-logo" href="/"><img src="brand-logo.png" alt="Pequenos Brincantes — Atividades Educativas"></a><a class="back-store" href="/">Voltar para a loja</a></header>
+  <header class="site-header account-header"><a class="brand brand-logo" href="/"><picture class="brand-picture"><source media="(max-width: 700px)" srcset="/brand-logo-mobile.png"><img src="brand-logo.png?v=atelie-transparente" alt="Ateliê Brincante — atividades que ensinam brincando"></picture></a><a class="back-store" href="/">Voltar para a loja</a></header>
   <main>
     <section class="account-shell" id="auth-view">
-      <div class="auth-story"><img src="brand-logo.png" alt="" aria-hidden="true"><h1>Sua coleção de descobertas, sempre por perto.</h1><p>Entre para acessar todos os PDFs que você já comprou. Eles ficam guardados aqui para baixar quando quiser.</p><ul><li>Compras reunidas em um só lugar</li><li>Downloads protegidos pela sua conta</li><li>Acesso no computador ou celular</li></ul></div>
+      <div class="auth-story"><picture class="brand-picture"><source media="(max-width: 700px)" srcset="/brand-logo-mobile.png"><img src="brand-logo.png?v=atelie-transparente" alt="" aria-hidden="true"></picture><h1>Sua coleção de descobertas, sempre por perto.</h1><p>Entre para acessar todos os PDFs que você já comprou. Eles ficam guardados aqui para baixar quando quiser.</p><ul><li>Compras reunidas em um só lugar</li><li>Downloads protegidos pela sua conta</li><li>Acesso no computador ou celular</li></ul></div>
       <div class="auth-panel">
         <div class="auth-tabs" role="tablist" aria-label="Acesso à conta"><button class="active" id="login-tab" role="tab" aria-selected="true" aria-controls="login-form">Entrar</button><button id="register-tab" role="tab" aria-selected="false" aria-controls="register-form">Criar conta</button></div>
         <form id="login-form" class="auth-form"><div><h2>Que bom ter você de volta</h2><p>Use o e-mail e a senha da sua conta.</p></div><label>E-mail<input name="email" type="email" autocomplete="email" required placeholder="voce@exemplo.com"></label><label>Senha<span class="password-field"><input id="login-password" name="password" type="password" autocomplete="current-password" minlength="8" required placeholder="Sua senha"><button class="password-toggle" type="button" aria-label="Mostrar senha" aria-controls="login-password">Mostrar</button></span></label><p class="form-status" id="login-status" role="status"></p><button class="button button-green" type="submit">Entrar na minha biblioteca</button></form>
