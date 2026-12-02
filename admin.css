@@ -3,6 +3,7 @@
 @media(max-width:440px){.metric{padding:12px}.metric strong{font-size:21px}}
 
 aside button:focus-visible,aside a:focus-visible{outline-color:#FFF4EC}
+.catalog-hidden-note{align-self:center;color:#651424;font-size:13px;font-weight:600}.confirm-hide-dialog{max-width:460px;padding:30px;border:1px solid var(--line);border-radius:12px;background:#fff4ec;color:#340a13;box-shadow:0 18px 60px #340a1333}.confirm-hide-dialog::backdrop{background:#340a1370;backdrop-filter:blur(2px)}.confirm-hide-icon{display:grid;width:42px;height:42px;place-items:center;margin-bottom:14px;border:1px solid var(--line);border-radius:50%;background:#fff;color:var(--vinho);font:bold 22px Georgia,serif}.confirm-hide-dialog h2{margin:0 0 8px;font:700 24px/1.2 Georgia,serif}.confirm-hide-dialog p{margin:0;color:#554c47;line-height:1.55}.confirm-hide-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:24px}.confirm-hide-actions button{min-height:44px;padding:10px 16px;font-weight:700}.confirm-hide-actions #confirm-hide-cancel{background:#fff4ec}.confirm-hide-actions .primary{border:1px solid var(--laranja);background:var(--laranja);color:#340a13}.confirm-hide-actions button:disabled{cursor:wait;opacity:.7}@media(max-width:520px){.confirm-hide-dialog{padding:22px}.confirm-hide-actions{flex-direction:column-reverse}.confirm-hide-actions button{width:100%}}
 
 /* Tela de acesso do Ateliê Brincante */
 body:has(#login-panel:not([hidden])) {

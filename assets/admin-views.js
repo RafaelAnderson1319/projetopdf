@@ -74,7 +74,7 @@ function renderView(){
      <div><h3>${safe(p.title)}</h3><small>${safe(storeCategory(p))}</small></div></div>
    <div class="catalog-values"><strong>${money(p.price)}</strong><small>${p.sales} vendas · ${money(p.revenue)} em receita</small></div>
    <span class="catalog-state">${p.active?'Publicado':'Oculto'}</span>
-   <div class="catalog-actions"><button data-edit="${safe(p.id)}">Editar</button><a target="_blank" rel="noopener" href="/api/admin/products/${encodeURIComponent(p.id)}/file">Abrir PDF</a>${p.active?`<button data-hide="${safe(p.id)}">Ocultar</button>`:''}</div>
+   <div class="catalog-actions"><button data-edit="${safe(p.id)}">Editar</button><a target="_blank" rel="noopener" href="/api/admin/products/${encodeURIComponent(p.id)}/file">Abrir PDF</a>${p.active?`<button data-hide="${safe(p.id)}">Ocultar</button>`:`<span class="catalog-hidden-note">Este PDF está oculto na loja.</span>`}</div>
  </article>`).join('')+'</div>':empty('Nenhum produto encontrado.'));
  }else if(tabIndex===2){
  const orders=filteredOrders(),pages=Math.max(1,Math.ceil(orders.length/20));node.innerHTML=box('Pedidos do período',ordersTable(orders.slice((page-1)*20,page*20))+(orders.length?'<div class="controls"><button id="prev">Anterior</button> Página '+page+' de '+pages+' <button id="next">Próxima</button></div>':''));
@@ -95,11 +95,13 @@ document.addEventListener('click',async e=>{
  if(b.id==='new')$('#drawer').showModal();
  if(b.id==='menu')b.setAttribute('aria-expanded',String(document.querySelector('aside').classList.toggle('open')));
  if(b.dataset.order){const o=reportData.orders.find(o=>o.id===b.dataset.order);detail('Detalhes do pedido','<p>'+safe(o.id)+'</p><p>'+safe(o.email)+' · '+dateText(o.created)+'</p><p>'+safe(o.status)+' · '+money(o.total)+'</p>'+table(['PDF','Preço no pedido'],o.items.map(i=>[safe(i.title),Number.isSafeInteger(i.price)?money(i.price):'Preço não registrado'])))}
- if(b.dataset.hide&&confirm('Ocultar este PDF da loja?')){await api('/api/admin/products/'+b.dataset.hide,{method:'DELETE'});await loadDashboard()}
+ if(b.dataset.hide){const product=reportData.products.find(item=>item.id===b.dataset.hide);if(!product)return;const dialog=$('#confirm-hide');$('#confirm-hide-title').textContent='Ocultar PDF da loja?';$('#confirm-hide-message').textContent=`“${product.title}” deixará de aparecer no catálogo. Compras anteriores continuarão disponíveis na biblioteca dos clientes.`;dialog.dataset.productId=product.id;dialog.showModal()}
  if(b.dataset.edit){const p=reportData.products.find(p=>p.id===b.dataset.edit);detail('Editar produto','<form id="edit-form"><label>Título<input name="title" maxlength="100" required value="'+safe(p.title)+'"></label><label>Categoria<select name="subject">'+storeCategories.map(c=>'<option'+(storeCategory(p)===c?' selected':'')+'>'+c+'</option>').join('')+'</select></label><label>Preço (R$)<input name="price" type="number" min="0" max="100000" step="0.01" required value="'+p.price/100+'"></label><label>Imagem de capa (opcional)<input name="cover" type="file" accept="image/jpeg,image/png,image/webp"></label><button class="primary">Salvar</button><p role="status"></p></form>');
  $('#edit-form').onsubmit=async ev=>{ev.preventDefault();const form=ev.target,v=Object.fromEntries(new FormData(form));try{const cover=await prepareCover(form.elements.cover.files[0]);delete v.cover;await api('/api/admin/products/'+p.id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({...v,price:Math.round(Number(v.price)*100)})});if(cover)await uploadCover(p.id,cover);$('#detail').close();await loadDashboard()}catch(err){form.querySelector('p').textContent=err.message}}}
  }catch(err){$('#status').textContent=err.message}
 });
+$('#confirm-hide-cancel').onclick=()=>$('#confirm-hide').close();
+$('#confirm-hide-accept').onclick=async()=>{const dialog=$('#confirm-hide'),button=$('#confirm-hide-accept'),id=dialog.dataset.productId;if(!id)return;button.disabled=true;button.textContent='Ocultando…';try{await api('/api/admin/products/'+id,{method:'DELETE'});dialog.close();await loadDashboard()}catch(err){$('#confirm-hide-message').textContent=err.message}finally{button.disabled=false;button.textContent='Ocultar PDF'}};
 document.addEventListener('DOMContentLoaded',()=>{
  $('#period').onchange=()=>{$('#dates').hidden=$('#period').value!=='custom';if($('#dates').hidden)loadDashboard()};
  $('#dates').onsubmit=e=>{e.preventDefault();loadDashboard()};
