@@ -87,14 +87,14 @@ module.exports = function createCloudStore(options) {
   const campaignKinds={coupon:'__store_coupon_v1__',promotion:'__store_promotion_v1__'};
   async function campaignRows(kind){
     if(!base) return require('node:fs').existsSync(require('node:path').join(dataRoot,'campaigns.json'))?(JSON.parse(require('node:fs').readFileSync(require('node:path').join(dataRoot,'campaigns.json'),'utf8'))[kind]||[]):[];
-    return (await rest(`theme_alerts?theme=eq.${campaignKinds[kind]}&select=id,contact,created_at&order=created_at.desc`)).map(r=>{const v=JSON.parse(r.contact);return{id:r.id,code:v.c,kind:v.k,amount:v.a,expires:v.e||'',limit:v.l||0,used:v.u||0,active:v.z!==false,productId:v.x,created_at:r.created_at}});
+    return (await rest(`theme_alerts?theme=eq.${campaignKinds[kind]}&select=id,contact,created_at&order=created_at.desc`)).map(r=>{const v=JSON.parse(r.contact);return{id:r.id,code:v.c,kind:v.k,amount:v.a,expires:v.e||'',limit:v.l||0,used:v.u||0,active:v.z!==false,productId:v.x,category:v.g||'',oldPrice:v.o,newPrice:v.n,created_at:r.created_at}});
   }
   async function saveCampaign(kind,value,id){
     if(!base){
       const fs=require('node:fs'),path=require('node:path'),file=path.join(dataRoot,'campaigns.json'),data=fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):{coupon:[],promotion:[]};
       if(id)data[kind]=data[kind].map(x=>x.id===id?{...x,...value}:x);else data[kind].unshift({id:crypto.randomUUID(),...value,created_at:new Date().toISOString()});fs.writeFileSync(file,JSON.stringify(data));return;
     }
-    const compact=kind==='coupon'?{c:value.code,k:value.kind,a:value.amount,e:value.expires||'',l:Number(value.limit)||0,u:Number(value.used)||0,z:value.active!==false}:{x:value.productId,a:value.amount,e:value.expires||'',z:value.active!==false};
+    const compact=kind==='coupon'?{c:value.code,k:value.kind,a:value.amount,e:value.expires||'',l:Number(value.limit)||0,u:Number(value.used)||0,z:value.active!==false}:value.category?{g:value.category,o:value.oldPrice,n:value.newPrice,e:value.expires||'',z:value.active!==false}:{x:value.productId,a:value.amount,e:value.expires||'',z:value.active!==false};
     const row={theme:campaignKinds[kind],contact:JSON.stringify(compact)};
     if(id) await rest(`theme_alerts?id=eq.${id}`,{method:'PATCH',data:{contact:row.contact}});
     else await rest('theme_alerts',{method:'POST',data:row});
@@ -109,7 +109,8 @@ module.exports = function createCloudStore(options) {
   }
   async function campaignCatalog(items){
     const promos=(await campaignRows('promotion')).filter(c=>activeCampaign(c));
-    return items.map(p=>{const c=promos.find(x=>x.productId===p.id);if(!c)return p;const old=p.price;p.price=Math.max(1,Math.round(old*(1-Number(c.amount)/100)));p.compareAtPrice=old;p.promotionPercent=Number(c.amount);return p});
+    const categoryOf=p=>{if(['Atividades','Painéis','Calendários'].includes(p.subject))return p.subject;const text=(String(p.subject||'')+' '+String(p.title||'')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();if(/\bcalendarios?\b/.test(text))return'Calendários';if(/\b(painel|paineis)\b/.test(text))return'Painéis';return'Atividades'};
+    return items.map(p=>{const category=categoryOf(p),c=promos.find(x=>x.category===category)||promos.find(x=>x.productId===p.id);if(!c)return p;const old=Number.isSafeInteger(c.oldPrice)?c.oldPrice:p.price,newPrice=Number.isSafeInteger(c.newPrice)?c.newPrice:Math.max(1,Math.round(p.price*(1-Number(c.amount)/100)));p.price=newPrice;p.compareAtPrice=old;p.promotionPercent=Number(c.amount)||Math.round((1-newPrice/Math.max(1,old))*100);return p});
   }
   async function checkoutAmounts(items,code){
     const prepared=await campaignCatalog(items.map(p=>({...p})));
@@ -212,11 +213,12 @@ module.exports = function createCloudStore(options) {
       await requireAdmin(req);const v=json(await body(req)),kind=v.kind==='promotion'?'promotion':'coupon';
       const code=String(v.code||'').trim().toUpperCase(),amount=Number(v.amount);
       if(kind==='coupon'&&(!/^[A-Z0-9_-]{3,24}$/.test(code)||!Number.isFinite(amount)||amount<=0||amount>(v.discountType==='fixed'?500:90)))throw error('Confira o código e o desconto do cupom.',400);
-      if(kind==='promotion'&&(!/^[a-f0-9-]{36}$/.test(v.productId||'')||!Number.isFinite(amount)||amount<=0||amount>90))throw error('Confira o produto e o percentual da promoção.',400);
+      const category=String(v.category||''),oldPrice=Number(v.oldPrice),newPrice=Number(v.newPrice),isCategoryPromotion=kind==='promotion'&&!!category;
+      if(kind==='promotion'&&(isCategoryPromotion?(!['Atividades','Painéis','Calendários'].includes(category)||!Number.isSafeInteger(oldPrice)||!Number.isSafeInteger(newPrice)||oldPrice<1||oldPrice>10000000||newPrice<1||newPrice>=oldPrice):(!/^[a-f0-9-]{36}$/.test(v.productId||'')||!Number.isFinite(amount)||amount<=0||amount>90)))throw error(isCategoryPromotion?'Informe a categoria, um preço antigo válido e um preço novo menor.':'Confira o produto e o percentual da promoção.',400);
       const list=await campaignRows(kind);
       if(kind==='coupon'&&list.some(c=>c.code===code))throw error('Este código já está cadastrado.',409);
-      if(kind==='promotion'&&list.some(c=>c.productId===v.productId&&activeCampaign(c)))throw error('Este produto já tem uma promoção ativa.',409);
-      const value=kind==='coupon'?{code,kind:v.discountType==='fixed'?'fixed':'percent',amount,expires:v.expires||'',limit:Number(v.limit)||0,used:0,active:true}:{productId:v.productId,amount,expires:v.expires||'',active:true};
+      if(kind==='promotion'&&list.some(c=>activeCampaign(c)&&(isCategoryPromotion?c.category===category:c.productId===v.productId)))throw error(isCategoryPromotion?'Esta categoria já tem uma promoção ativa.':'Este produto já tem uma promoção ativa.',409);
+      const value=kind==='coupon'?{code,kind:v.discountType==='fixed'?'fixed':'percent',amount,expires:v.expires||'',limit:Number(v.limit)||0,used:0,active:true}:isCategoryPromotion?{category,oldPrice,newPrice,expires:v.expires||'',active:true}:{productId:v.productId,amount,expires:v.expires||'',active:true};
       await saveCampaign(kind,value);send(res,201,{ok:true});return true;
     }
     const campaignDelete=route.match(/^\/api\/admin\/campaigns\/(coupon|promotion)\/([a-f0-9-]{36})$/);

@@ -96,6 +96,8 @@ body:has(#login-panel:not([hidden])) #login-panel.login {
 .campaign-row small{margin-top:3px;color:#651424;letter-spacing:normal}
 .campaign-row>span{padding:4px 10px;border-radius:18px;background:#FFF4EC;font-size:12px}
 .campaign-row button{color:#6b3428}
+.campaign-hint{margin:0;color:#554c47;font-size:13px;line-height:1.45}
+.campaign-row s{color:#766b64;font-weight:500}.campaign-row b{color:#651424}
 @media(max-width:780px){.campaign-columns{grid-template-columns:1fr}}
 @media(max-width:520px){.campaign-columns .form-row{grid-template-columns:1fr}.campaign-row{grid-template-columns:minmax(0,1fr) auto;gap:8px}.campaign-row>span{justify-self:end}.campaign-row button{grid-column:1/-1;justify-self:start}}
 aside button:focus-visible,aside a:focus-visible{outline-color:#FFF4EC}
